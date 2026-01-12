@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP Comprehensive Quiz Dashboard</title>
+<style>
+    :root {
+        --bg-color: #E0E5EC;
+        --text-main: #4d4d4d;
+        --text-light: #7a7a7a;
+        --highlight: #ffae00;
+        --correct: #4CAF50;
+        --incorrect: #e57373;
+        
+        /* Neumorphism Shadows */
+        --shadow-light: #ffffff;
+        --shadow-dark: #a3b1c6;
+        
+        --neumorph-out: 9px 9px 16px var(--shadow-dark), -9px -9px 16px var(--shadow-light);
+        --neumorph-in: inset 6px 6px 10px var(--shadow-dark), inset -6px -6px 10px var(--shadow-light);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        width: 100%;
+        min-height: 100vh;
+        background-color: var(--bg-color);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-main);
+        transition: background-color 0.3s ease;
+    }
+
+    /* --- General Utility Classes --- */
+    .neu-out {
+        background: var(--bg-color);
+        box-shadow: var(--neumorph-out);
+        border-radius: 50px; /* More rounded like pills */
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .neu-in {
+        background: var(--bg-color);
+        box-shadow: var(--neumorph-in);
+        border-radius: 15px;
+        border: none;
+    }
+
+    .neu-btn {
+        border: none;
+        outline: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--text-main);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .neu-btn:active {
+        box-shadow: var(--neumorph-in);
+        transform: translateY(2px);
+    }
+
+    /* --- Menu View --- */
+    #menuView {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .header-section {
+        margin-bottom: 50px;
+        animation: fadeInDown 0.8s ease-out;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .header-section h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 4px rgba(163,177,198,0.4);
+    }
+
+    .header-section p {
+        font-size: 1.1rem;
+        color: var(--text-light);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* --- Course Data Button (Centered & Wide) --- */
+    .course-data-container {
+        margin-bottom: 50px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        animation: fadeIn 1s ease-out;
+    }
+
+    #courseDataBtn {
+        width: 365px; /* Wide pill shape */
+        height: 52px;
+        position: relative;
+        overflow: hidden;
+        padding: 0;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        z-index: 10;
+    }
+
+    .original-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        height: 100%;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        color: var(--text-main);
+    }
+    
+    .original-content svg {
+         width: 24px;
+         height: 24px;
+         fill: var(--text-main);
+    }
+
+    .hover-content {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        background-color: var(--bg-color);
+    }
+
+    #courseDataBtn:hover .original-content {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    #courseDataBtn:hover .hover-content {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .split-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-grow: 1;
+        flex-basis: 0;
+        height: 100%;
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 600;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    
+    .split-link:hover {
+        background-color: rgba(255, 255, 255, 0.4);
+        color: var(--highlight);
+    }
+
+    .hover-content .icon {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+    }
+
+    .divider {
+        width: 1px;
+        height: 60%;
+        background-color: rgba(0,0,0,0.1);
+    }
+
+
+    /* --- Tags Grid Layout --- */
+    .tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 25px;
+        max-width: 1100px;
+        margin-bottom: 30px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .tag-card {
+        padding: 18px 35px;
+        border-radius: 50px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-main);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        position: relative;
+        min-width: 150px;
+    }
+
+    .tag-card:hover {
+        transform: translateY(-4px);
+        color: var(--highlight);
+    }
+
+    .tag-card:active {
+        transform: translateY(1px);
+        box-shadow: var(--neumorph-in);
+    }
+
+    /* Highlight special exams softly */
+    .tag-card.special-text {
+        color: #0088cc; /* Slight blue tint for Telegram link indication */
+    }
+    
+    .tag-card.special-text:hover {
+        color: var(--highlight);
+    }
+
+    #lecture-info-box {
+        min-height: 40px;
+        margin-top: 30px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        color: var(--text-light);
+        font-style: italic;
+        font-size: 0.9rem;
+    }
+
+    /* --- Quiz View --- */
+    #contentView {
+        display: none;
+        padding: 120px 20px 60px 20px; 
+        max-width: 800px;
+        margin: 0 auto;
+        position: relative;
+    }
+
+    #backButton {
+        position: fixed;
+        top: 30px;
+        left: 30px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        z-index: 100;
+        background-color: var(--text-main);
+        color: var(--bg-color);
+        border: none;
+        box-shadow: 5px 5px 15px rgba(0,0,0,0.25), -5px -5px 15px rgba(255,255,255,0.8);
+        transition: all 0.3s ease;
+    }
+
+    #backButton:hover {
+        background-color: #333;
+        transform: scale(1.1);
+    }
+
+    #backButton:active {
+        transform: scale(0.95);
+    }
+
+    .score-wrapper {
+        position: fixed;
+        top: 30px;
+        right: 30px;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+        box-shadow: var(--neumorph-out);
+        background: var(--bg-color);
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    .score-wrapper:hover {
+        transform: scale(1.05);
+    }
+    
+    .score-wrapper:active {
+        transform: scale(0.95);
+        box-shadow: var(--neumorph-in);
+    }
+
+    .score-ring {
+        position: relative;
+        width: 85%;
+        height: 85%;
+        border-radius: 50%;
+        background: conic-gradient(var(--highlight) 0deg, var(--bg-color) 0deg);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: background 0.5s ease;
+        box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1); 
+    }
+
+    .score-inner {
+        width: 85%;
+        height: 85%;
+        background-color: var(--bg-color);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: -2px -2px 5px var(--shadow-light), 2px 2px 5px rgba(163,177,198,0.3);
+    }
+
+    .score-number {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+    
+    .score-label {
+        font-size: 0.6rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .score-tooltip {
+        position: absolute;
+        top: 50%;
+        right: 120px;
+        transform: translateY(-50%);
+        background-color: var(--text-main);
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.5s ease, transform 0.5s ease;
+        z-index: 99;
+    }
+
+    .score-tooltip::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: -6px;
+        transform: translateY(-50%);
+        border-width: 6px 0 6px 6px;
+        border-style: solid;
+        border-color: transparent transparent transparent var(--text-main);
+    }
+
+    .score-tooltip.show {
+        opacity: 1;
+        transform: translateY(-50%) translateX(-10px);
+    }
+
+    /* --- Section Header (New) --- */
+    .section-header {
+        width: 100%;
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--highlight);
+        margin: 50px 0 25px 0;
+        padding: 15px;
+        background: var(--bg-color);
+        box-shadow: var(--neumorph-out);
+        border-radius: 15px;
+        letter-spacing: 1px;
+    }
+
+    /* --- Summary Modal Styles --- */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(224, 229, 236, 0.85);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-content {
+        width: 90%;
+        max-width: 500px;
+        background: var(--bg-color);
+        padding: 30px;
+        border-radius: 30px;
+        box-shadow: var(--neumorph-out);
+        position: relative;
+        text-align: center;
+        max-height: 85vh;
+        overflow-y: auto;
+        border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .close-modal {
+        position: absolute;
+        top: 20px;
+        right: 25px;
+        font-size: 1.8rem;
+        color: var(--text-main);
+        cursor: pointer;
+        line-height: 1;
+    }
+    
+    .modal-title {
+        margin-bottom: 25px;
+        color: var(--text-main);
+    }
+
+    .questions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+        padding: 10px;
+    }
+
+    .q-number {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: 700;
+        color: var(--text-light);
+        cursor: pointer;
+        background: var(--bg-color);
+        box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+        transition: all 0.2s ease;
+    }
+
+    .q-number:hover {
+        transform: translateY(-2px);
+        color: var(--highlight);
+    }
+
+    .q-number.correct-q {
+        background-color: var(--bg-color);
+        color: var(--correct);
+        box-shadow: inset 3px 3px 6px #a5d6a7, inset -3px -3px 6px #e8f5e9;
+        border: 1px solid transparent;
+    }
+
+    .q-number.incorrect-q {
+        background-color: var(--bg-color);
+        color: var(--incorrect);
+        box-shadow: inset 3px 3px 6px #ef9a9a, inset -3px -3px 6px #ffebee;
+        border: 1px solid transparent;
+    }
+
+    .modal-hr {
+        border: 0;
+        height: 1px;
+        background: #ccc;
+        margin: 20px 0;
+        opacity: 0.5;
+    }
+
+    .stats-section p {
+        font-size: 1.1rem;
+        margin: 10px 0;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 20px;
+    }
+
+    .modal-footer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding: 0 15px;
+    }
+
+    .modal-footer-row h3 {
+        margin: 0;
+        color: var(--highlight);
+        font-size: 1.3rem;
+    }
+
+    #modalResetBtn {
+        padding: 10px 25px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 12px;
+    }
+    
+    #modalResetBtn:hover {
+        color: var(--incorrect); 
+        box-shadow: var(--neumorph-in);
+    }
+
+    .quiz-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .quiz-header h2 {
+        color: var(--text-main);
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .question-block {
+        display: flex; 
+        flex-direction: column;
+        gap: 20px;
+        padding: 30px; 
+        margin-bottom: 40px;
+        border-radius: 20px;
+        box-shadow: var(--neumorph-in); 
+        background-color: var(--bg-color);
+        border: 1px solid rgba(255,255,255,0.5);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .question-text {
+        font-weight: 700;
+        font-size: 1.2em;
+        line-height: 1.5;
+        color: var(--text-main);
+        text-align: left;
+        width: 100%;
+        margin-bottom: 10px; 
+    }
+
+    .options-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        margin: 0;
+    }
+
+    .options-list label {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: left;
+        width: 100%;
+        padding: 18px 25px;
+        cursor: pointer;
+        border-radius: 12px;
+        font-weight: 500;
+        font-size: 1rem;
+        color: var(--text-main);
+        transition: all 0.2s ease;
+        background: var(--bg-color);
+        box-shadow: 6px 6px 10px var(--shadow-dark), -6px -6px 10px var(--shadow-light);
+        border: 1px solid rgba(255,255,255,0.1);
+        white-space: normal; 
+        line-height: 1.4;
+    }
+
+    .options-list label:hover {
+        transform: translateY(-2px);
+        color: var(--highlight);
+    }
+
+    .options-list input[type="radio"] {
+        display: none;
+    }
+
+    .options-list label.selected {
+        box-shadow: var(--neumorph-in);
+        color: var(--highlight);
+        font-weight: 700;
+        transform: translateY(1px);
+    }
+
+    .options-list label.correct {
+        box-shadow: inset 4px 4px 8px #a5d6a7, inset -4px -4px 8px #e8f5e9;
+        color: #2e7d32;
+        border: 1px solid #4CAF50;
+    }
+
+    .options-list label.incorrect {
+        box-shadow: inset 4px 4px 8px #ef9a9a, inset -4px -4px 8px #ffebee;
+        color: #c62828;
+        border: 1px solid #e57373;
+    }
+    
+    .controls {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .clear-btn {
+        padding: 10px 25px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+    
+    .clear-btn:hover {
+        color: var(--incorrect);
+        box-shadow: var(--neumorph-in);
+    }
+
+    .quiz-footer {
+        text-align: center;
+        margin-top: 50px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(163,177,198,0.3);
+    }
+
+    #tryAgainBtn {
+        padding: 15px 40px;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        color: var(--highlight);
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @media (max-width: 768px) {
+        .header-section h1 { font-size: 2rem; }
+        .tag-card { padding: 12px 25px; font-size: 0.9rem; }
+        #backButton { width: 40px; height: 40px; font-size: 1.2rem; left: 15px; }
+        .score-wrapper { width: 80px; height: 80px; right: 15px; top: 15px; }
+        .score-number { font-size: 1rem; }
+        .score-tooltip { right: 90px; }
+        #contentView { padding-top: 120px; padding-left: 15px; padding-right: 15px; }
+        .question-block { padding: 25px; }
+    }
+</style>
+</head>
+<body>
+
+    <!-- === VIEW 1: MAIN MENU === -->
+    <div id="menuView">
+        <div class="header-section">
+            <h1>NLP Course</h1>
+            <p>Select a lecture to start practicing. <br>Questions generated via AI.</p>
+        </div>
+
+        <div class="course-data-container">
+            <div id="courseDataBtn" class="neu-btn neu-out">
+                <div class="original-content">
+                    <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+                    <span>Course Data</span>
+                </div>
+                <div class="hover-content">
+                    <a href="https://drive.google.com/drive/folders/1U9L6Xot9l0YpBA0ZIMYmfHc1HIdaBe0j?usp=drive_link" target="_blank" class="split-link">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                        <span>Drive</span>
+                    </a>
+                    <div class="divider"></div>
+                    <a href="https://t.me/c/3133047465/2" target="_blank" class="split-link">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21.8,3.2c-0.4-0.4-1-0.5-1.5-0.1L3.5,9.6C3,9.8,2.8,10.4,3,10.9c0.2,0.5,0.7,0.8,1.2,0.8l5.4,0.1l2.5,4.4 c0.2,0.4,0.6,0.6,1,0.6c0.4,0,0.8-0.2,1-0.6l2.5-4.4l5.4,0.1c0.5,0,1-0.3,1.2-0.8C22.3,10.4,22.1,9.8,21.8,9.6z M12,13.5 c-0.8,0-1.5-0.7-1.5-1.5s0.7-1.5,1.5-1.5s1.5,0.7,1.5,1.5S12.8,13.5,12,13.5z"/></svg>
+                        <span>Telegram</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="tags-container">
+            <!-- Row 1 -->
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_1">Lec 1: Intro</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_2">Lec 2: Preprocessing</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_3">Lec 3: Word2Vec</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_4">Lec 4: RecSys</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_5">Lec 5: RNNs</div>
+            
+            <!-- Row 2 -->
+            <!-- UPDATED BUTTON TEXT -->
+            <div class="neu-btn neu-out tag-card special-text" data-content-id="Midterm_Review">Telegram_Mid Rev</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_6">Lec 6: RNN</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_7">Lec 7: LSTM</div>
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_8">Lec 8: Seq2Seq & Transformers</div>
+            <!-- NEW QUIZ BUTTON -->
+            <div class="neu-btn neu-out tag-card special-text" data-content-id="Telegram_RNN">Tele_quiz {RNN_LSTM_Seq2Seq} Rev</div>
+            <!-- LECTURE 9 BUTTON -->
+            <div class="neu-btn neu-out tag-card" data-content-id="Lec_9">Lec 9: Transformers</div>
+        </div>
+
+        <div id="lecture-info-box"></div>
+    </div>
+
+    <!-- === VIEW 2: QUIZ CONTENT === -->
+    <div id="contentView">
+        <button id="backButton" title="Back to Menu">&larr;</button>
+
+        <div class="score-wrapper" id="scoreTrigger">
+            <div class="score-ring" id="scoreRing">
+                <div class="score-inner">
+                    <span class="score-number" id="scoreNumber">0/0</span>
+                    <span class="score-label">Score</span>
+                </div>
+            </div>
+            <div class="score-tooltip" id="scoreTooltip">Click to view Summary</div>
+        </div>
+
+        <div class="quiz-header">
+            <h2 id="quizTitle">Lecture Title</h2>
+        </div>
+
+        <form id="quizForm">
+            <!-- Questions injected via JS -->
+        </form>
+    </div>
+
+    <!-- === SUMMARY MODAL === -->
+    <div id="summaryModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title">Quiz Summary</h3>
+            <div class="questions-grid" id="questionsGrid"></div>
+            <hr class="modal-hr">
+            <div class="stats-section" id="statsSection"></div>
+            <div class="modal-footer-row">
+                <h3 id="modalFinalScore">Final Score: 0/0</h3>
+                <button id="modalResetBtn" class="neu-btn neu-out">Reset Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+             const allQuizData = {
+                "lec1": {
+                    title: "Lecture 1: NLP Fundamentals",
+                    questions: [
+                        { id: 'l1q1', text: "What is the primary focus of Natural Language Processing (NLP)?", options: ["Enabling computers to process visual data like images.", "Allowing computers to understand, interpret, generate, and interact with human languages.", "Developing algorithms solely for speech recognition.", "Combining hardware engineering with linguistics."], answer: "Allowing computers to understand, interpret, generate, and interact with human languages." },
+                        { id: 'l1q2', text: "According to the lecture, NLP combines which three fields?", options: ["Biology, chemistry, and physics.", "Mathematics, statistics, and economics.", "Linguistics, computer science, and machine learning.", "Psychology, sociology, and anthropology"], answer: "Linguistics, computer science, and machine learning." },
+                        { id: 'l1q3', text: "What types of natural language data are mentioned in the lecture?", options: ["Only textual data like search queries.", "Verbal (speech), textual (search in search bar), and sometimes visual (Visual QA, OCR).", "Exclusively visual data like images.", "Only audio signals without text."], answer: "Verbal (speech), textual (search in search bar), and sometimes visual (Visual QA, OCR)." },
+                        { id: 'l1q4', text: "Why is NLP considered hard due to human language characteristics?", options: ["It is always explicit and straightforward.", "It involves symbolic diversity, implicit meanings like sarcasm, sparse vocabulary, and diversity in languages and accents.", "It lacks any form of encoding variations.", "It is limited to a small, fixed vocabulary."], answer: "It involves symbolic diversity, implicit meanings like sarcasm, sparse vocabulary, and diversity in languages and accents." },
+                        { id: 'l1q5', text: "What is the 'semantic gap' in machine learning as described in the lecture?", options: ["The difference between raw data and conceptual understanding needed for processing.", "The gap between hardware and software components.", "The distance between pixels in an image.", "The variation in audio frequencies."], answer: "The difference between raw data and conceptual understanding needed for processing." },
+                        { id: 'l1q6', text: "In the context of computer vision (CV), what does the computer 'see' according to the semantic gap explanation?", options: ["High-level concepts like objects.", "Pixel intensity values ranging from 0 to 255.", "Sequences of words.", "Phonemes in speech."], answer: "Pixel intensity values ranging from 0 to 255." },
+                        { id: 'l1q7', text: "How is the semantic gap illustrated for speech in the lecture?", options: ["Through pixel grids.", "Via waveforms representing phonemes or words.", "Using parse trees.", "With vocabulary indices."], answer: "Via waveforms representing phonemes or words." },
+                        { id: 'l1q8', text: "What challenge is highlighted for text in the semantic gap discussion?", options: ["Transforming a sequence of words into numbers.", "Processing continuous pixel values.", "Handling spatial hierarchies.", "Encoding gestures only."], answer: "Transforming a sequence of words into numbers." },
+                        { id: 'l1q9', text: "The lecture describes NLP as involving which type of data processing?", options: ["Exclusively spatial, like in CV.", "Sequential and hierarchical, with categorical symbols.", "Only continuous and numerical.", "Purely visual without sequences."], answer: "Sequential and hierarchical, with categorical symbols." },
+                        { id: 'l1q10', text: "What is the key difference between CV and NLP raw data as per the analogy in the lecture?", options: ["CV data is symbolic, while NLP is numeric.", "CV data is numeric (pixels), while NLP is symbolic (categorical words/phonemes).", "Both are sequential in nature.", "NLP involves spatial context only."], answer: "CV data is numeric (pixels), while NLP is symbolic (categorical words/phonemes)." },
+                        { id: 'l1q11', text: "In the NLP pipeline, what is the role of morphology?", options: ["Parsing symbols according to grammar.", "Converting symbols to meaningful structures.", "Normalizing symbol variations like synonyms or phonemes.", "Performing the final task processing."], answer: "Normalizing symbol variations like synonyms or phonemes." },
+                        { id: 'l1q12', text: "What does the syntax step in the NLP pipeline involve?", options: ["Normalizing variations.", "Aggregating word vectors.", "Parsing symbols according to a template or grammar.", "Generating output sequences."], answer: "Parsing symbols according to a template or grammar." },
+                        { id: 'l1q13', text: "In supervised learning model design, what distinguishes manual features from automated ones?", options: ["Manual are hand-crafted (ML), automated are from neural networks (DL).", "Manual use decoders, automated use encoders.", "Both are identical in NLP.", "Automated features are always symbolic."], answer: "Manual are hand-crafted (ML), automated are from neural networks (DL)." },
+                        { id: 'l1q14', text: "What is the purpose of the encoder-decoder pattern in NLP?", options: ["To widen the semantic gap.", "To ignore hierarchical concepts.", "To process only spatial data.", "To close the semantic gap by transforming raw data to features (encoder) and then to output (decoder)."], answer: "To close the semantic gap by transforming raw data to features (encoder) and then to output (decoder)." },
+                        { id: 'l1q15', text: "Which example represents a 'many-one' sequence in the encoder-decoder pattern?", options: ["Image classification.", "Sentiment analysis (sequence input to single output).", "Machine translation.", "Image captioning."], answer: "Sentiment analysis (sequence input to single output)." },
+                        { id: 'l1q16', text: "What is described as summarizing all NLP efforts in the lecture?", options: ["Finding the best hardware for processing.", "Determining the best representation of language.", "Ignoring context in sequences.", "Focusing only on pixel values."], answer: "Determining the best representation of language." },
+                        { id: 'l1q17', text: "In NLP meta-architectures, what is Seq2Class analogous to in CV?", options: ["Encoder followed by softmax (e.g., AlexNet, VGG).", "Encoder-decoder for segmentation.", "Pure decoder models.", "Spatial hierarchies only."], answer: "Encoder followed by softmax (e.g., AlexNet, VGG)." },
+                        { id: 'l1q18', text: "Why must word encodings in NLP incorporate similarity operations?", options: ["To make all words identical.", "So similar words have similar representations.", "To increase vocabulary size.", "To eliminate sequential relations."], answer: "So similar words have similar representations." },
+                        { id: 'l1q19', text: "What is the disadvantage of the Bag-of-Words (BoW) model mentioned in the lecture?", options: ["It handles small vocabularies efficiently.", "It leads to large vocabulary sizes with large texts, consuming memory and processing power.", "It preserves word order perfectly.", "It ignores sparse data."], answer: "It leads to large vocabulary sizes with large texts, consuming memory and processing power." },
+                        { id: 'l1q20', text: "In the text preprocessing pipeline, what is the first step in Phase A?", options: ["Binarization/vectorization.", "Data sequencing (splitting/tokenization) into sequences of words.", "Padding.", "Semantics conversion."], answer: "Data sequencing (splitting/tokenization) into sequences of words." },
+                        { id: 'l1q21', text: "What is the purpose of text normalization in preprocessing?", options: ["To add special characters.", "To handle upper/lower cases, stemming, and lemmatization (task-dependent).", "To generate new vocabulary.", "To skip cleaning steps."], answer: "To handle upper/lower cases, stemming, and lemmatization (task-dependent)." },
+                        { id: 'l1q22', text: "Why is padding used in text preprocessing?", options: ["For RNN models only.", "For dense and CNN models to handle fixed input sizes.", "To increase OOV issues.", "To remove unique words."], answer: "For dense and CNN models to handle fixed input sizes." },
+                        { id: 'l1q23', text: "In text preparation (Phase B), what does binarization/vectorization achieve?", options: ["Transforms words into numbers based on vocabulary indices.", "Cleans special characters.", "Parses grammar.", "Aggregates concepts hierarchically."], answer: "Transforms words into numbers based on vocabulary indices." },
+                        { id: 'l1q24', text: "What issue can arise from mismatched preprocessing between training and inference?", options: ["Reduced vocabulary size.", "Out-of-vocabulary (OOV) problems due to different morphology or non-normalization.", "Improved performance.", "Elimination of semantic gaps."], answer: "Out-of-vocabulary (OOV) problems due to different morphology or non-normalization." },
+                        { id: 'l1q25', text: "The lecture emphasizes that NLP is hierarchical, illustrated by what example?", options: ["Pixel intensities.", "Part-of-speech tagging and parse trees (e.g., sentence breakdown into NP, VP).", "Waveforms only.", "Fixed-size inputs."], answer: "Part-of-speech tagging and parse trees (e.g., sentence breakdown into NP, VP)." },
+                        { id: 'l1q26', text: "What does the DL way of thinking in NLP involve?", options: ["Flat representations without refinement.", "Hierarchical refinement of concepts.", "Ignoring sequences.", "Focusing on spatial features only."], answer: "Hierarchical refinement of concepts." },
+                        { id: 'l1q27', text: "In the comparison of CV and NLP alphabets, what is the NLP equivalent?", options: ["Pixel values (0-255).", "Symbols as indices in vocabulary.", "Continuous intensities.", "No encoding needed."], answer: "Symbols as indices in vocabulary." },
+                        { id: 'l1q28', text: "What challenge in Seq2Seq models is highlighted compared to CV semantic segmentation?", options: ["Aligned many-to-many sequences.", "Unaligned sequences, posing issues in annotation, modeling, stopping, and position encoding.", "Fixed outputs only.", "Ignoring decoders."], answer: "Unaligned sequences, posing issues in annotation, modeling, stopping, and position encoding." },
+                        { id: 'l1q29', text: "The lecture mentions that human language could include other signals like what?", options: ["Only text.", "Gestures, emoticons, and speech.", "Pixels and waveforms exclusively.", "Hardware signals."], answer: "Gestures, emoticons, and speech." },
+                        { id: 'l1q30', text: "What is the role of semantics in the NLP pipeline?", options: ["Normalizing symbols.", "Converting symbols to meaningful structures.", "Splitting into sequences.", "Vectorizing words."], answer: "Converting symbols to meaningful structures." }
+                    ]
+                },
+                "lec2": {
+                    title: "Lecture 2: Preprocessing & Vectorization",
+                    questions: [
+                        { id: 'l2q1', text: "When performing preprocessing in NLP, what should you always ensure between training and inference?", options: ["Use different preprocessing for each", "Skip preprocessing during inference", "Perform the same preprocessing in both", "Only normalize during inference"], answer: "Perform the same preprocessing in both" },
+                        { id: 'l2q2', text: "What is the main purpose of tokenization?", options: ["Translating text", "Splitting text into smaller units (words/tokens)", "Removing punctuation", "Building embeddings"], answer: "Splitting text into smaller units (words/tokens)" },
+                        { id: 'l2q3', text: "Why do we use normalization like lowercasing words?", options: ["To make the model case-sensitive", "To reduce vocabulary size and OOV rate", "To increase number of tokens", "To remove punctuation"], answer: "To reduce vocabulary size and OOV rate" },
+                        { id: 'l2q4', text: "What is the main difference between stemming and lemmatization?", options: ["Stemming understands grammar; lemmatization doesn’t", "Lemmatization understands the root form; stemming just cuts prefixes/suffixes", "They are identical", "Both create meaningless words"], answer: "Lemmatization understands the root form; stemming just cuts prefixes/suffixes" },
+                        { id: 'l2q5', text: "What does PoS tagging do?", options: ["Converts text to numbers", "Assigns a grammatical class (noun, verb, adjective, etc.) to each word", "Normalizes text case", "Removes punctuation"], answer: "Assigns a grammatical class (noun, verb, adjective, etc.) to each word" },
+                        { id: 'l2q6', text: "What is an Out Of Vocabulary (OOV) problem?", options: ["When the model predicts too many words", "When a word in test data doesn’t exist in the training vocab", "When text contains punctuation", "When normalization fails"], answer: "When a word in test data doesn’t exist in the training vocab" },
+                        { id: 'l2q7', text: "Why do we pad sequences in NLP?", options: ["To make sentences longer", "To make all input sequences the same length for models like RNN or Transformer", "To remove stopwords", "To reduce vocab size"], answer: "To make all input sequences the same length for models like RNN or Transformer" },
+                        { id: 'l2q8', text: "What is the key idea behind Bag of Words (BoW)?", options: ["Use sequence order of words", "Represent text by the presence or count of words, ignoring order", "Represent each word with embeddings", "Include grammar and syntax"], answer: "Represent text by the presence or count of words, ignoring order" },
+                        { id: 'l2q9', text: "In TF-IDF, what does the IDF term do?", options: ["Gives higher weight to frequent words", "Downweights common words and highlights rare ones", "Removes stop words", "Normalizes sequence length"], answer: "Downweights common words and highlights rare ones" },
+                        { id: 'l2q10', text: "What is the main drawback of Bag of Words?", options: ["It is too simple", "It ignores word order and context", "It requires too much computation", "It cannot be used with machine learning"], answer: "It ignores word order and context" },
+                        { id: 'l2q11', text: "What do embeddings provide that one-hot vectors do not?", options: ["Sparsity", "Similarity between semantically related words", "Simpler vocab construction", "Random word mapping"], answer: "Similarity between semantically related words" },
+                        { id: 'l2q12', text: "In deep learning, embeddings are:", options: ["Predefined manually", "Learned automatically during training", "Fixed and not updated", "Only used for CV tasks"], answer: "Learned automatically during training" },
+                        { id: 'l2q13', text: "Why is one-hot encoding inefficient for large vocabularies?", options: ["It uses too few dimensions", "It creates sparse, high-dimensional vectors", "It mixes semantic meanings", "It can’t represent numbers"], answer: "It creates sparse, high-dimensional vectors" },
+                        { id: 'l2q14', text: "What does vectorization in NLP mean?", options: ["Translating text", "Converting text into numerical form for models", "Removing punctuation", "Normalizing case"], answer: "Converting text into numerical form for models" },
+                        { id: 'l2q15', text: "Why is it important to reserve special tokens like PAD, UNK, BOS, EOS?", options: ["They are used to control training speed", "They must have unique indices and not overlap with real words", "They reduce vocab size", "They are optional"], answer: "They must have unique indices and not overlap with real words" },
+                        { id: 'l2q16', text: "What happens if we don’t normalize text before building the vocabulary?", options: ["The vocabulary size increases unnecessarily", "The model trains faster", "It reduces the number of OOV words", "It improves accuracy"], answer: "The vocabulary size increases unnecessarily" },
+                        { id: 'l2q17', text: "Which of the following is a good practice when cleaning text data?", options: ["Keep all punctuation marks", "Replace HTML entities like &amp; or &quot; with their actual characters", "Remove all spaces", "Ignore Unicode characters"], answer: "Replace HTML entities like &amp; or &quot; with their actual characters" },
+                        { id: 'l2q18', text: "What does the function `fixup(x)` mainly do?", options: ["Converts text to uppercase", "Cleans HTML tags, unwanted tokens, and normalizes whitespace", "Adds padding tokens", "Removes stopwords"], answer: "Cleans HTML tags, unwanted tokens, and normalizes whitespace" },
+                        { id: 'l2q19', text: "What is the goal of vectorization in NLP?", options: ["To reduce dimensionality of images", "To transform text into numerical vectors usable by ML models", "To build a tokenizer", "To translate languages"], answer: "To transform text into numerical vectors usable by ML models" },
+                        { id: 'l2q20', text: "In vectorization, what happens to a word that is not in the vocabulary?", options: ["It is ignored completely", "It is replaced by an UNK (unknown) token", "It crashes the program", "It is replaced with PAD"], answer: "It is replaced by an UNK (unknown) token" },
+                        { id: 'l2q21', text: "Why do we use padding (PAD token)?", options: ["To mark the end of a sentence", "To make all input sequences the same length", "To represent unknown words", "To store frequencies"], answer: "To make all input sequences the same length" },
+                        { id: 'l2q22', text: "Which of the following encoding types counts how many times a word appears?", options: ["Binary encoding", "Count encoding", "Frequency encoding", "TF-IDF"], answer: "Count encoding" },
+                        { id: 'l2q23', text: "In Frequency (Freq) encoding, how are the counts normalized?", options: ["By dividing by the number of unique words in the corpus", "By dividing by total words in the sentence", "By dividing by max word count", "By dividing by TF-IDF score"], answer: "By dividing by total words in the sentence" },
+                        { id: 'l2q24', text: "TF (Term Frequency) measures:", options: ["How rare a word is across all documents", "How frequent a word is within a specific document", "How important a word is globally", "How many documents contain the word"], answer: "How frequent a word is within a specific document" },
+                        { id: 'l2q25', text: "IDF (Inverse Document Frequency) measures:", options: ["The average number of tokens in a document", "How frequent a word is within a sentence", "How rare a word is across all documents", "The total frequency of stopwords"], answer: "How rare a word is across all documents" },
+                        { id: 'l2q26', text: "What is a major benefit of TF-IDF over simple Bag of Words?", options: ["It captures sequence order", "It gives less weight to common words", "It works only with deep learning models", "It requires no preprocessing"], answer: "It gives less weight to common words" },
+                        { id: 'l2q27', text: "Why is normalization useful for neural networks?", options: ["It reduces activation saturation and improves convergence", "It increases model complexity", "It removes stopwords", "It prevents tokenization"], answer: "It reduces activation saturation and improves convergence" },
+                        { id: 'l2q28', text: "What is the main reason Bag of Words (BoW) fails to capture meaning?", options: ["It’s too mathematical", "It ignores word order and context", "It uses embeddings", "It depends on deep networks"], answer: "It ignores word order and context" },
+                        { id: 'l2q29', text: "What problem do embeddings solve compared to one-hot encoding?", options: ["They remove the need for vocabularies", "They represent words in a continuous space where similar words are close", "They make models faster but less accurate", "They store punctuation information"], answer: "They represent words in a continuous space where similar words are close" },
+                        { id: 'l2q30', text: "In deep learning models, the embedding matrix:", options: ["Maps each word index to a dense vector of learned features", "Stores stopwords", "Normalizes sequences", "Converts embeddings to text again"], answer: "Maps each word index to a dense vector of learned features" }
+                    ]
+                },
+                "lec3": {
+                    title: "Lecture 3: Word Embeddings (Word2Vec)",
+                    questions: [
+                        { id: 'l3q1', text: "What is the main goal of word embeddings in NLP?", options: ["Represent words as indices", "Represent words as dense vectors that capture semantic similarity", "Represent words using one-hot encoding", "Count word occurrences"], answer: "Represent words as dense vectors that capture semantic similarity" },
+                        { id: 'l3q2', text: "Why can’t we use word indices directly as model inputs?", options: ["Indices are not numerical", "Indices don’t convey any semantic meaning or similarity", "Indices are already normalized", "Indices are too small"], answer: "Indices don’t convey any semantic meaning or similarity" },
+                        { id: 'l3q3', text: "What does 'embedding' mean in machine learning?", options: ["Converting categorical data into dense numerical vectors", "Increasing model parameters", "Adding extra layers to the model", "Removing features"], answer: "Converting categorical data into dense numerical vectors" },
+                        { id: 'l3q4', text: "What problem does one-hot encoding cause in NLP?", options: ["It is dense", "It introduces semantic similarity", "It causes high dimensional sparse vectors", "It reduces vocab size"], answer: "It causes high dimensional sparse vectors" },
+                        { id: 'l3q5', text: "Why are one-hot encoded vectors orthogonal?", options: ["They have all zeros except one position → dot product = 0", "They are normalized", "They are dense representations", "They have identical values"], answer: "They have all zeros except one position → dot product = 0" },
+                        { id: 'l3q6', text: "What is the advantage of embeddings compared to one-hot encoding?", options: ["Embeddings are random", "Embeddings capture relationships between similar words", "Embeddings are sparse", "Embeddings increase dimensionality"], answer: "Embeddings capture relationships between similar words" },
+                        { id: 'l3q7', text: "How are word embeddings learned in deep learning models?", options: ["Manually assigned by experts", "Learned automatically through backpropagation", "Predefined and fixed", "Only used for output layers"], answer: "Learned automatically through backpropagation" },
+                        { id: 'l3q8', text: "In the embedding matrix, what does each row represent?", options: ["A vocabulary index", "A word embedding vector for one word", "A one-hot encoded vector", "A context window"], answer: "A word embedding vector for one word" },
+                        { id: 'l3q9', text: "What is the mathematical operation used to perform an embedding lookup?", options: ["Subtraction", "Multiplication", "Dot product between one-hot vector and embedding matrix", "Normalization"], answer: "Dot product between one-hot vector and embedding matrix" },
+                        { id: 'l3q10', text: "What does the term “latent factors” mean in embeddings?", options: ["Hidden features learned by the model that capture relationships", "Observable input features", "Random weights before training", "Predefined labels"], answer: "Hidden features learned by the model that capture relationships" },
+                        { id: 'l3q11', text: "What are pre-trained embeddings?", options: ["Random vectors used in models", "Embeddings learned on a large corpus and reused for other NLP tasks", "Manually created feature tables", "One-hot encoded vectors"], answer: "Embeddings learned on a large corpus and reused for other NLP tasks" },
+                        { id: 'l3q12', text: "Which of the following are examples of pre-trained word embeddings?", options: ["Word2Vec, GloVe, FastText", "BoW, TF-IDF", "PCA, CNN", "Adam, SGD"], answer: "Word2Vec, GloVe, FastText" },
+                        { id: 'l3q13', text: "What is the main idea behind Word2Vec?", options: ["Representing words by counting frequency", "Learning word meaning from the context they appear in", "Translating words", "Removing stopwords"], answer: "Learning word meaning from the context they appear in" },
+                        { id: 'l3q14', text: "What are the two main architectures of Word2Vec?", options: ["CBOW and Skip-gram", "CNN and RNN", "TF-IDF and BoW", "Transformer and LSTM"], answer: "CBOW and Skip-gram" },
+                        { id: 'l3q15', text: "In CBOW, what does the model predict?", options: ["Predicts context words from a target word", "Predicts the center word from surrounding context words", "Predicts sentence sentiment", "Predicts sentence length"], answer: "Predicts the center word from surrounding context words" },
+                        { id: 'l3q16', text: "In Skip-gram, what does the model predict?", options: ["Predicts the next sentence", "Predicts context words based on a center word", "Predicts word frequency", "Predicts stopwords"], answer: "Predicts context words based on a center word" },
+                        { id: 'l3q17', text: "Why is negative sampling used in Word2Vec?", options: ["To reduce vocabulary size", "To improve training speed and balance positive/negative samples", "To normalize embeddings", "To remove stopwords"], answer: "To improve training speed and balance positive/negative samples" },
+                        { id: 'l3q18', text: "What is the main issue with using full softmax in Word2Vec?", options: ["It’s unstable", "Output layer size equals vocabulary size → computationally expensive", "It causes overfitting automatically", "It removes important words"], answer: "Output layer size equals vocabulary size → computationally expensive" },
+                        { id: 'l3q19', text: "Why are context and word embeddings sometimes kept separate in Skip-gram Negative Sampling?", options: ["To reduce memory usage", "Because context vectors include negative samples that are not real", "To improve accuracy in unrelated tasks", "To simplify loss calculation"], answer: "Because context vectors include negative samples that are not real" },
+                        { id: 'l3q20', text: "What happens to the context embeddings after training Word2Vec?", options: ["They are averaged with word embeddings", "They are discarded — only word embeddings are kept", "They are stored for testing", "They are used for tokenization"], answer: "They are discarded — only word embeddings are kept" },
+                        { id: 'l3q21', text: "Which parameter in Word2Vec defines how many neighboring words are used as context?", options: ["Embedding size", "Window size", "Learning rate", "Batch size"], answer: "Window size" },
+                        { id: 'l3q22', text: "What happens if the window size is too large in Word2Vec?", options: ["The model learns too specific relationships", "The model captures more general but weaker relations", "The model stops converging", "The model only predicts stopwords"], answer: "The model captures more general but weaker relations" },
+                        { id: 'l3q23', text: "Why do we use large corpora like Wikipedia for pre-training embeddings?", options: ["To ensure the embeddings learn generic, widely transferable word meanings", "To make embeddings sparse", "To focus only on rare words", "To reduce dataset size"], answer: "To ensure the embeddings learn generic, widely transferable word meanings" },
+                        { id: 'l3q24', text: "What does the famous 'King - Man + Woman = ?' example demonstrate?", options: ["Word analogy and vector arithmetic properties of embeddings", "Bias in data", "One-hot encoding failure", "Softmax normalization"], answer: "Word analogy and vector arithmetic properties of embeddings" },
+                        { id: 'l3q25', text: "What is the loss function used in Skip-gram with Negative Sampling?", options: ["Mean Squared Error", "Binary Cross Entropy (Sigmoid)", "Categorical Cross Entropy", "Hinge Loss"], answer: "Binary Cross Entropy (Sigmoid)" },
+                        { id: 'l3q26', text: "How are invalid word pairs generated in Negative Sampling?", options: ["Randomly selecting words from the vocabulary as negatives", "Using stopwords", "From high-frequency pairs", "Using POS tags"], answer: "Randomly selecting words from the vocabulary as negatives" },
+                        { id: 'l3q27', text: "What determines the size of the embedding matrix?", options: ["Vocabulary size × embedding dimension", "Context window × sentence length", "Number of documents × tokens", "Learning rate × epochs"], answer: "Vocabulary size × embedding dimension" },
+                        { id: 'l3q28', text: "In Word2Vec training, what is updated during backpropagation?", options: ["Only output weights", "The embedding vectors (word and context weights)", "Only biases", "Tokenizer parameters"], answer: "The embedding vectors (word and context weights)" },
+                        { id: 'l3q29', text: "Why are embeddings called “dense” representations?", options: ["Because most elements are zero", "Because they contain many zeros", "Because all dimensions have non-zero continuous values", "Because they use discrete integers"], answer: "Because all dimensions have non-zero continuous values" },
+                        { id: 'l3q30', text: "What does “distributed representation” mean?", options: ["Word meaning is represented across multiple dimensions in the vector", "Each word has its own unique single feature", "Words are represented by their frequency", "The vocabulary is divided into subgroups"], answer: "Word meaning is represented across multiple dimensions in the vector" }
+                    ]
+                },
+                "lec4": {
+                    title: "Lecture 4: Recommender Systems",
+                    questions: [
+                        { id: 'l4q1', text: "What is the main purpose of a recommender system?", options: ["To suggest relevant items to users based on data or preferences", "To store user data", "To rank search results alphabetically", "To summarize user profiles"], answer: "To suggest relevant items to users based on data or preferences" },
+                        { id: 'l4q2', text: "Which of the following is NOT an application of recommender systems?", options: ["YouTube video suggestions", "Netflix movie recommendations", "Banking transaction validation", "Spotify playlist generation"], answer: "Banking transaction validation" },
+                        { id: 'l4q3', text: "What is the key difference between related item recommendations and homepage recommendations?", options: ["Related item → based on similar items; Homepage → personalized by user history", "Related item → random; Homepage → based on popularity", "Related item → static; Homepage → manual", "They are the same"], answer: "Related item → based on similar items; Homepage → personalized by user history" },
+                        { id: 'l4q4', text: "Which of the following best describes 'Candidate Generation' in a recommendation engine?", options: ["Searching for potential items to recommend", "Filtering out irrelevant items", "Ranking items based on relevance", "Visualizing user embeddings"], answer: "Searching for potential items to recommend" },
+                        { id: 'l4q5', text: "What are the three main stages of a recommendation pipeline?", options: ["Candidate Generation, Scoring, Re-ranking", "Generation, Training, Evaluation", "Encoding, Training, Decoding", "Selection, Aggregation, Scoring"], answer: "Candidate Generation, Scoring, Re-ranking" },
+                        { id: 'l4q6', text: "In simple (absolute) recommendation systems, recommendations are made based on:", options: ["Item popularity", "User preference history", "Cosine similarity", "Deep learning"], answer: "Item popularity" },
+                        { id: 'l4q7', text: "Content-based recommendation systems mainly depend on:", options: ["Similarity between items’ metadata and user preferences", "Similarity between users", "Random selection", "Collaborative filtering"], answer: "Similarity between items’ metadata and user preferences" },
+                        { id: 'l4q8', text: "Collaborative filtering systems mainly depend on:", options: ["Similar users’ histories and shared preferences", "Metadata features", "Popularity only", "Manual tagging"], answer: "Similar users’ histories and shared preferences" },
+                        { id: 'l4q9', text: "What is the main limitation of content-based recommender systems?", options: ["They don’t use information from other users", "They cannot scale to many users", "They can’t process text data", "They require deep learning models"], answer: "They don’t use information from other users" },
+                        { id: 'l4q10', text: "What is the first step in content-based recommendation using text data?", options: ["Build a vocabulary", "Apply PCA", "Train a CNN", "Compute cosine similarity"], answer: "Build a vocabulary" },
+                        { id: 'l4q11', text: "Which of the following encodings considers how often a word appears across *all* reviews?", options: ["TF-IDF", "Count encoding", "Frequency encoding", "Binary encoding"], answer: "TF-IDF" },
+                        { id: 'l4q12', text: "Which similarity measure is most commonly used for text-based recommendations?", options: ["Cosine similarity", "Manhattan distance", "Jard similarity", "Dot product only"], answer: "Cosine similarity" },
+                        { id: 'l4q13', text: "What does TF-IDF do to frequent words like “the” or “a”?", options: ["Decreases their importance", "Increases their weight", "Ignores them completely", "Removes them before encoding"], answer: "Decreases their importance" },
+                        { id: 'l4q14', text: "Which of the following is an advantage of content-based methods?", options: ["Easy to scale to many users", "Requires collaborative data", "Needs labeled data", "Works only with dense embeddings"], answer: "Easy to scale to many users" },
+                        { id: 'l4q15', text: "What is the main disadvantage of content-based methods?", options: ["Hand-engineered features and lack of collaborative signal", "Requires large memory", "Complex training pipeline", "Needs video data"], answer: "Hand-engineered features and lack of collaborative signal" },
+                        { id: 'l4q16', text: "The principle behind collaborative filtering is:", options: ["Similar users tend to like similar items", "Users always like the same item", "Items are chosen randomly", "Items are ranked alphabetically"], answer: "Similar users tend to like similar items" },
+                        { id: 'l4q17', text: "What are 'latent factors' in recommender systems?", options: ["Hidden features that explain user-item interactions", "Explicit metadata", "Random noise", "Fixed hyperparameters"], answer: "Hidden features that explain user-item interactions" },
+                        { id: 'l4q18', text: "Matrix factorization decomposes the rating matrix into:", options: ["User matrix (U) and Item matrix (V)", "Embedding matrix and Bias matrix", "PCA and TF-IDF components", "Frequency and IDF tables"], answer: "User matrix (U) and Item matrix (V)" },
+                        { id: 'l4q19', text: "What is the predicted rating formula in matrix factorization?", options: ["A_pred = U × V^T", "A_pred = U + V", "A_pred = sigmoid(U × V)", "A_pred = PCA(U,V)"], answer: "A_pred = U × V^T" },
+                        { id: 'l4q20', text: "Which algorithm can be used for gradient-based optimization in recommender systems?", options: ["SGD (Stochastic Gradient Descent)", "BFS", "TF-IDF", "PCA"], answer: "SGD (Stochastic Gradient Descent)" },
+                        { id: 'l4q21', text: "What is the main issue with using full SVD for large, sparse rating matrices?", options: ["It is computationally expensive and slow", "It produces negative values", "It cannot be implemented in Python", "It requires binary data only"], answer: "It is computationally expensive and slow" },
+                        { id: 'l4q22', text: "Why do we apply a sigmoid function to the dot product in scaling?", options: ["To map results between 0 and 1 (then scale to rating range)", "To get binary outputs", "To normalize embeddings", "To remove biases"], answer: "To map results between 0 and 1 (then scale to rating range)" },
+                        { id: 'l4q23', text: "What is the purpose of adding user and movie bias in recommender systems?", options: ["To include prior tendencies independent of interactions", "To remove all user effects", "To make embeddings random", "To normalize scores to zero"], answer: "To include prior tendencies independent of interactions" },
+                        { id: 'l4q24', text: "What problem does regularization help prevent in deep recommender models?", options: ["Overfitting", "Underfitting", "Bias", "Gradient explosion"], answer: "Overfitting" },
+                        { id: 'l4q25', text: "Why is the embedding layer the most complex part of a deep recommender model?", options: ["It contains the largest number of trainable parameters", "It has no trainable parameters", "It only stores metadata", "It is used for output scaling"], answer: "It contains the largest number of trainable parameters" },
+                        { id: 'l4q26', text: "What can PCA be used for in analyzing latent factors?", options: ["To visualize or interpret main hidden dimensions in embeddings", "To remove all noise", "To generate embeddings", "To train models faster"], answer: "To visualize or interpret main hidden dimensions in embeddings" },
+                        { id: 'l4q27', text: "What is the role of T-SNE in recommender systems?", options: ["To visualize high-dimensional embeddings in 2D", "To train embeddings faster", "To reduce overfitting", "To calculate similarity"], answer: "To visualize high-dimensional embeddings in 2D" },
+                        { id: 'l4q28', text: "What does “Matrix Sparsity” mean in recommender data?", options: ["Many users rate only a few items → most of the matrix is zeros", "Users rate all items equally", "No ratings exist in the matrix", "Matrix has no missing values"], answer: "Many users rate only a few items → most of the matrix is zeros" },
+                        { id: 'l4q29', text: "Why are latent factors considered “learned”?", options: ["Because they are inferred automatically from rating patterns, not predefined", "Because they are set manually", "Because they are calculated from metadata", "Because they are random"], answer: "Because they are inferred automatically from rating patterns, not predefined" },
+                        { id: 'l4q30', text: "What is the main advantage of using deep learning for recommender systems?", options: ["Ability to combine multiple data types (text, images, tabular)", "Simpler training", "Fewer parameters", "Requires no data"], answer: "Ability to combine multiple data types (text, images, tabular)" }
+                    ]
+                },
+                "lec5": {
+                    title: "Lecture 5: Sequence Models (RNNs)",
+                    questions: [
+                        { id: 'l5q1', text: "What is the main goal of a language model?", options: ["Predict the next word in a sequence", "Translate text to another language", "Count words in a document", "Correct grammar errors"], answer: "Predict the next word in a sequence" },
+                        { id: 'l5q2', text: "What does 'n' in an n-gram model represent?", options: ["The number of words in the window", "The total number of sentences", "The size of the vocabulary", "The number of letters in a word"], answer: "The number of words in the window" },
+                        { id: 'l5q3', text: "Which of the following is a simplifying assumption in n-gram models?", options: ["Each word depends only on the previous n−1 words", "All words are independent", "Words are random", "Words depend on all future words"], answer: "Each word depends only on the previous n−1 words" },
+                        { id: 'l5q4', text: "What does lower perplexity indicate in a language model?", options: ["Better performance", "Worse performance", "Overfitting", "Random guessing"], answer: "Better performance" },
+                        { id: 'l5q5', text: "Which of the following best describes a Recurrent Neural Network (RNN)?", options: ["A model that can process sequences and remember context", "A feedforward model with no memory", "A model that only works on fixed-size inputs", "A model that ignores time dependency"], answer: "A model that can process sequences and remember context" },
+                        { id: 'l5q6', text: "The Markov Assumption states that:", options: ["The future depends only on the present state", "The future depends on all previous states", "The past determines the future entirely", "The sequence is independent of time"], answer: "The future depends only on the present state" },
+                        { id: 'l5q7', text: "What are the four key components of a Markov Decision Process (MDP)?", options: ["States, Actions, Rewards, Transitions", "Input, Output, Feedback, Layers", "Tokens, Embeddings, Layers, Output", "Loss, Accuracy, Data, Model"], answer: "States, Actions, Rewards, Transitions" },
+                        { id: 'l5q8', text: "In MDP, 'Exploration' refers to:", options: ["Using new information (input gate)", "Using known information (old state term)", "Ignoring rewards", "Selecting random actions"], answer: "Using known information (old state term)" },
+                        { id: 'l5q9', text: "Which model can handle **partially observable** environments?", options: ["POMDP", "CNN", "DNN", "Feedforward Network"], answer: "POMDP" },
+                        { id: 'l5q10', text: "What makes RNNs more powerful than traditional DNNs?", options: ["They can handle sequential and variable-length data", "They require fewer layers", "They don’t require training", "They ignore context"], answer: "They can handle sequential and variable-length data" },
+                        { id: 'l5q11', text: "In text classification using RNNs, the model:", options: ["Produces one label per sequence", "Predicts the next character only", "Produces labels for each word", "Ignores sequence order"], answer: "Produces one label per sequence" },
+                        { id: 'l5q12', text: "Which of the following tasks is an example of 'many-to-one' mapping?", options: ["Sentiment Analysis", "Machine Translation", "Image Captioning", "Video Classification"], answer: "Sentiment Analysis" },
+                        { id: 'l5q13', text: "Which task represents a 'one-to-many' mapping in RNNs?", options: ["Image Captioning", "Text Classification", "Speech Recognition", "Sentiment Analysis"], answer: "Image Captioning" },
+                        { id: 'l5q14', text: "Which task involves 'many-to-many' sequence mapping?", options: ["Machine Translation", "Image Classification", "Text Summarization", "Spam Detection"], answer: "Machine Translation" },
+                        { id: 'l5q15', text: "In a Neural Language Model, what does the Softmax layer do?", options: ["Outputs probability distribution over vocabulary", "Converts text to embeddings", "Removes stop words", "Compresses input data"], answer: "Outputs probability distribution over vocabulary" },
+                        { id: 'l5q16', text: "In Bag-of-Words (BoW) models, word order is:", options: ["Ignored", "Preserved", "Weighted", "Randomized"], answer: "Ignored" },
+                        { id: 'l5q17', text: "What is the main problem of Vanilla RNNs?", options: ["Vanishing gradients", "Lack of GPU support", "Large vocabulary size", "Overfitting on small data"], answer: "Vanishing gradients" },
+                        { id: 'l5q18', text: "“Vanishing gradient” refers to:", options: ["Gradients becoming too small during backpropagation", "Rapid increase of gradient values", "The model forgetting its weights", "Exploding loss values"], answer: "Gradients becoming too small during backpropagation" },
+                        { id: 'l5q19', text: "Which of the following represents 'Exploration vs Exploitation'?", options: ["Forget gate vs Input gate", "Output gate vs ReLU", "Activation vs Loss", "Hidden vs Output state"], answer: "Forget gate vs Input gate" },
+                        { id: 'l5q20', text: "What does 'Encoder-Decoder' architecture do?", options: ["Converts input to an intermediate representation then generates output", "Classifies images into categories", "Encodes passwords", "Reduces model complexity"], answer: "Converts input to an intermediate representation then generates output" },
+                        { id: 'l5q21', text: "What is an example of sequence-to-sequence (Seq2Seq) task?", options: ["Machine Translation", "Document Classification", "Image Recognition", "Text Tokenization"], answer: "Machine Translation" },
+                        { id: 'l5q22', text: "What is the role of word embeddings in NLMs?", options: ["Represent words as dense numeric vectors", "Count the number of words", "Sort words alphabetically", "Detect sentence boundaries"], answer: "Represent words as dense numeric vectors" },
+                        { id: 'l5q23', text: "Which model generates text character by character?", options: ["Character Generator", "CNN", "RNN", "LSTM"], answer: "Character Generator" },
+                        { id: 'l5q24', text: "Which training concept explains how models improve with iterations in text generation?", options: ["Epochs", "Overfitting", "Dropout", "Perplexity"], answer: "Epochs" },
+                        { id: 'l5q25', text: "As the number of epochs increases in text generation, the model:", options: ["Learns longer dependencies and structure", "Produces more random text", "Forgets short-term context", "Reduces vocabulary size"], answer: "Learns longer dependencies and structure" },
+                        { id: 'l5q26', text: "In Music Generation using RNNs, what is the input format?", options: ["GuitarPro ASCII notes", "Raw sound waves", "Spectrograms", "MIDI files"], answer: "GuitarPro ASCII notes" },
+                        { id: 'l5q27', text: "What issue does the 'Forget Gate' in advanced RNNs address?", options: ["Deciding what past information to discard", "Sequence length limitation", "Converting text to numbers", "Handling parallel data"], answer: "Deciding what past information to discard" },
+                        { id: 'l5q28', text: "In a Partially Observable MDP (POMDP), what’s missing compared to MDP?", options: ["Observability of all states", "Rewards", "Transitions", "Actions"], answer: "Observability of all states" },
+                        { id: 'l5q29', text: "Why are sequence models important for NLP?", options: ["They can process context and dependencies in text", "They ignore order of words", "They are used only for images", "They replace all neural networks"], answer: "They can process context and dependencies in text" },
+                        { id: 'l5q30', text: "What happens when 'n' in n-gram increases too much?", options: ["The table of n-grams grows exponentially", "The model becomes faster", "The dataset becomes less unique", "The window becomes smaller"], answer: "The table of n-grams grows exponentially" }
+                    ]
+                },
+                "midterm_review": {
+                    title: "Telegram Midterm Review : ",
+                    questions: [
+                        { id: 'mrq1', text: "NLP is defined as a branch of AI that specifically combines which three major academic fields?", options: ["Physics, Mathematics, and Computer Vision.", "Linguistics, Computer Science (CS), and Machine Learning (ML).", "Data Science, Electrical Engineering, and Cognitive Science.", "Symbolic Logic, Hardware Engineering, and Psychology."], answer: "Linguistics, Computer Science (CS), and Machine Learning (ML)." },
+                        { id: 'mrq2', text: "Which factor makes human language fundamentally difficult for NLP systems to interpret correctly?", options: ["The data is already numerical and continuous.", "The language is purely symbolic and unambiguous.", "Existence of implicit meaning, such as sarcasm, or different encodings for the same meaning.", "The small vocabulary size (Sparse)."], answer: "Existence of implicit meaning, such as sarcasm, or different encodings for the same meaning." },
+                        { id: 'mrq3', text: "While Computer Vision (CV) data is continuous and spatial, how is NLP data fundamentally characterized?", options: ["Categorical (Symbolic) and Sequential.", "Discrete and Spatial.", "Continuous and Hierarchical.", "Temporal and Numeric."], answer: "Categorical (Symbolic) and Sequential." },
+                        { id: 'mrq4', text: "In ML, the Encoder–Decoder pattern is used in NLP to address the inherent difficulty of transforming raw word sequences into a conceptual representation. What is this difficulty known as?", options: ["The padding constraint.", "The OOV problem.", "The Semantic Gap.", "The sequence length issue."], answer: "The Semantic Gap." },
+                        { id: 'mrq5', text: "A task where the input is a sequence (e.g., a full sentence) but the output is a fixed-sized classification (e.g., sentiment) falls under which meta-architecture pattern?", options: ["One-One.", "One-Many.", "Many-One (Seq2Class).", "Many-Many (Seq2Seq)."], answer: "Many-One (Seq2Class)." },
+                        { id: 'mrq6', text: "When digitizing symbols (words/phonemes) for a computer in NLP, what must this encoding enable?", options: ["Fixed computational steps.", "Similarity operations (similar words should have similar representations).", "Orthogonal representation.", "Sparse representation."], answer: "Similarity operations (similar words should have similar representations)." },
+                        { id: 'mrq7', text: "Text normalization (such as handling upper/lower cases and morphology) addresses which fundamental issue in NLP?", options: ["The semantic gap.", "The need for sequential processing.", "High variability/redundancy in word symbols (e.g., 'Coffee', 'coffee').", "The explicit nature of language."], answer: "High variability/redundancy in word symbols (e.g., 'Coffee', 'coffee')." },
+                        { id: 'mrq8', text: "What’s the main difference between stemming and lemmatization?", options: ["Stemming uses a dictionary; lemmatization doesn’t.", "Lemmatization uses linguistic knowledge; stemming just cuts endings.", "Both are the same.", "Lemmatization is faster but less accurate."], answer: "Lemmatization uses linguistic knowledge; stemming just cuts endings." },
+                        { id: 'mrq9', text: "Which of the following is handled correctly only by lemmatization?", options: ["“studies” → “study”", "“better” → “good”", "“playing” → “play”", "“dogs” → “dog”"], answer: "“better” → “good”" },
+                        { id: 'mrq10', text: "Which of the following is an example of stemming?", options: ["running → run", "better → good", "cars → cares", "is → be"], answer: "running → run" },
+                        { id: 'mrq11', text: "Why are stop words usually removed from text?", options: ["They increase model accuracy.", "They reduce noise and make processing faster.", "They change the meaning of the text.", "They are always misspelled."], answer: "They reduce noise and make processing faster." },
+                        { id: 'mrq12', text: "Stemming has a known limitation. What is it?", options: ["It always requires a dictionary look-up.", "It cannot reduce OOV words.", "It might sometimes produce meaningless words.", "It must always be combined with lemmatization."], answer: "It might sometimes produce meaningless words." },
+                        { id: 'mrq13', text: "What is the key advantage of using TF-IDF encoding over simple Count BoW encoding?", options: ["It downweights common words that appear frequently across many documents.", "It ensures all vectors are dense.", "It preserves the sequential order of words.", "It reduces the total number of dimensions to 50."], answer: "It downweights common words that appear frequently across many documents." },
+                        { id: 'mrq14', text: "If we encode words by vocabulary indices only (e.g., 'coffee'=5), why is this representation insufficient?", options: ["It introduces too many features.", "The indices are arbitrary integers and convey no useful similarity information.", "It is too dense.", "It automatically solves the OOV problem."], answer: "The indices are arbitrary integers and convey no useful similarity information." },
+                        { id: 'mrq15', text: "During vectorization, special tokens like PAD, UNK, BOS, EOS must be reserved. Why?", options: ["To reduce vocabulary size.", "To facilitate text normalization.", "To avoid ambiguity (e.g., index 0 means only padding).", "To ensure all words are lowercase."], answer: "To avoid ambiguity (e.g., index 0 means only padding)." },
+                        { id: 'mrq16', text: "The process of Embedding is a mapping from what space to a dense vector space?", options: ["Sequential space.", "Continuous (Numerical) space.", "Discrete (Categorical/Symbolic) space.", "Spatial (Geometric) space."], answer: "Discrete (Categorical/Symbolic) space." },
+                        { id: 'mrq17', text: "When using pre-trained embeddings (Transfer Learning), what is a typical example of a generic source task?", options: ["Sentiment Analysis.", "Machine Translation.", "Language Modeling.", "Image Classification."], answer: "Language Modeling." },
+                        { id: 'mrq18', text: "Which Word2Vec model predicts the center word from context words?", options: ["Skip-grams (SG).", "Skip-grams with Negative Sampling (SGNS).", "Continuous Bag-of-Words (CBOW).", "Latent Factor Model (LFM)."], answer: "Continuous Bag-of-Words (CBOW)." },
+                        { id: 'mrq19', text: "Negative Sampling transforms the prediction task into what?", options: ["Multi-class classification.", "Regression.", "Binary classification (predicting valid word pairs).", "Larger window-size problem."], answer: "Binary classification (predicting valid word pairs)." },
+                        { id: 'mrq20', text: "Retrieving a word’s vector from the embedding matrix using a one-hot vector uses which operation?", options: ["Euclidean Distance.", "Cosine Similarity.", "Dot Product.", "Normalization."], answer: "Dot Product." },
+                        { id: 'mrq21', text: "What is the desired property of a dense embedding space?", options: ["All words are orthogonal to each other.", "Vectors are arbitrary and random.", "Words with similar meaning are located near each other.", "Embedding has the lowest possible dimensionality."], answer: "Words with similar meaning are located near each other." },
+                        { id: 'mrq22', text: "Which strategy recommends items based only on attributes or popularity?", options: ["Collaborative Filtering.", "Content-based Filtering.", "Absolute Simple Recommender.", "Matrix Factorization."], answer: "Content-based Filtering." },
+                        { id: 'mrq23', text: "Collaborative Filtering assumes that:", options: ["Items with similar metadata are recommended.", "Similar users favor similar items.", "All items are equally rated.", "Scores are independent of prior factors."], answer: "Similar users favor similar items." },
+                        { id: 'mrq24', text: "When item metadata is textual, which vectorization is often used?", options: ["Word Embeddings.", "TF-IDF.", "Negative Sampling.", "User Bias."], answer: "TF-IDF." },
+                        { id: 'mrq25', text: "To scale predicted ratings (e.g., 0–1), apply:", options: ["ReLU.", "Softmax.", "Sigmoid.", "Tanh."], answer: "Sigmoid." },
+                        { id: 'mrq26', text: "To visualize embeddings in 2D or 3D, use:", options: ["Matrix Factorization.", "PCA or t-SNE.", "Gradient optimization.", "Simple Recommender."], answer: "PCA or t-SNE." },
+                        { id: 'mrq27', text: "Matrix Factorization decomposes the rating matrix into:", options: ["Original and predicted ratings.", "Bias and regularization terms.", "User matrix (U) and Item matrix (V) in latent space.", "User and item sequences."], answer: "User matrix (U) and Item matrix (V) in latent space." },
+                        { id: 'mrq28', text: "The Scoring stage of a recommendation engine is responsible for:", options: ["Filtering results.", "Searching the database.", "Calculating how likely an item matches user preferences.", "Displaying ranked results."], answer: "Calculating how likely an item matches user preferences." },
+                        { id: 'mrq29', text: "What is the main goal of a Statistical Language Model (SLM)?", options: ["Translation.", "Classification.", "Predicting the probability of the next word.", "Reducing sparsity."], answer: "Predicting the probability of the next word." },
+                        { id: 'mrq30', text: "Which of the following is a simplifying assumption in n-gram models?", options: ["All words are independent.", "Each word depends only on the previous n−1 words.", "Words are random.", "Words depend on all future words."], answer: "Each word depends only on the previous n−1 words." },
+                        { id: 'mrq31', text: "In an n-gram model, what does ‘n’ represent?", options: ["The total number of sentences.", "The number of words considered together.", "The number of paragraphs.", "The number of letters in a word."], answer: "The number of words considered together." },
+                        { id: 'mrq32', text: "What does lower perplexity indicate about a language model?", options: ["Worse performance.", "Overfitting.", "Random guessing.", "Better performance."], answer: "Better performance." }
+                    ]
+                },
+                "lec6": {
+                    title: "Lecture 6: RNN Advanced",
+                    questions: [
+                        { id: 'l6q1', text: "RNNs are mainly used for:", options: ["Image segmentation", "Sequence modeling", "Static data classification", "Clustering"], answer: "Sequence modeling" },
+                        { id: 'l6q2', text: "The key feature that distinguishes an RNN from a feed-forward neural network is:", options: ["Ability to use convolution filters", "Ability to remember previous time steps", "Using more parameters", "Using only linear activation"], answer: "Ability to remember previous time steps" },
+                        { id: 'l6q3', text: "In an RNN, the hidden state at time step t depends on:", options: ["Only the current input", "The previous hidden state and current input", "Only the previous input", "The final output"], answer: "The previous hidden state and current input" },
+                        { id: 'l6q4', text: "The weights (U, V, W) in an RNN are:", options: ["Different for each time step", "Randomly changed each step", "Shared across all time steps", "Used only in the first step"], answer: "Shared across all time steps" },
+                        { id: 'l6q5', text: "Unfolding an RNN means:", options: ["Reducing the number of layers", "Representing each time step as a separate layer", "Removing recurrent connections", "Increasing model depth"], answer: "Representing each time step as a separate layer" },
+                        { id: 'l6q6', text: "Which of the following is a common application of RNNs?", options: ["Named entity recognition", "Polynomial regression", "Object detection", "K-Means clustering"], answer: "Named entity recognition" },
+                        { id: 'l6q7', text: "A character-level language model generates:", options: ["Words only", "Characters sequentially", "Images", "Numerical signals only"], answer: "Characters sequentially" },
+                        { id: 'l6q8', text: "A one-hot vector:", options: ["Contains multiple ‘1’s", "Uses indices instead of vectors", "Has exactly one ‘1’ and the rest zeros", "Is always dense"], answer: "Has exactly one ‘1’ and the rest zeros" },
+                        { id: 'l6q9', text: "Using indices instead of one-hot vectors is mainly used to:", options: ["Reduce memory/dimensionality for inputs", "Increase model size", "Make vectors denser with more ones", "Avoid embeddings"], answer: "Reduce memory/dimensionality for inputs" },
+                        { id: 'l6q10', text: "In RNNs, the same set of weights are applied:", options: ["Once only", "Randomly", "Recursively at every time step", "To only the first input"], answer: "Recursively at every time step" },
+                        { id: 'l6q11', text: "The output at time step t in an RNN depends on:", options: ["Only the current input", "The previous computations and the current input", "Only the previous input", "The loss function"], answer: "The previous computations and the current input" },
+                        { id: 'l6q12', text: "Character-level RNNs can be trained as generative models to produce:", options: ["Source code or text character-by-character", "Only fixed-length vectors", "Only token-level translations", "Only images"], answer: "Source code or text character-by-character" },
+                        { id: 'l6q13', text: "Backpropagation Through Time (BPTT) is used to compute gradients with respect to:", options: ["Model parameters such as U, V, W", "Only the input vectors", "Only the outputs", "Only the final hidden state"], answer: "Model parameters such as U, V, W" },
+                        { id: 'l6q14', text: "During BPTT, gradients from different time steps are:", options: ["Summed up across time steps for each parameter", "Ignored except the last step", "Multiplied only at the final step", "Not used for parameter updates"], answer: "Summed up across time steps for each parameter" },
+                        { id: 'l6q15', text: "Gradients in BPTT are calculated by:", options: ["Applying the chain rule through time", "Simple subtraction only", "Random sampling", "Analytical closed-form without chain rule"], answer: "Applying the chain rule through time" },
+                        { id: 'l6q16', text: "Propagation through time in an RNN is conceptually equivalent to:", options: ["Propagation through layers in a feed-forward network", "A single-layer perceptron run repeatedly", "Convolution over time with fixed kernel", "Dimensionality reduction algorithm"], answer: "Propagation through layers in a feed-forward network" },
+                        { id: 'l6q17', text: "What is the Vanishing Gradient Problem?", options: ["Gradients become too large", "Gradients become (or approach) zero after a few steps", "Gradients oscillate randomly", "Gradients increase exponentially"], answer: "Gradients become (or approach) zero after a few steps" },
+                        { id: 'l6q18', text: "The derivative range of tanh activation is:", options: ["Between 0 and 1 (inclusive)", "Greater than 1 always", "Negative only", "Exactly 0 always"], answer: "Between 0 and 1 (inclusive)" },
+                        { id: 'l6q19', text: "Which model family was introduced to mitigate vanishing gradients in sequence models?", options: ["LSTM / GRU (gated RNNs)", "Linear regression", "K-Nearest Neighbors", "Standard feed-forward perceptron only"], answer: "LSTM / GRU (gated RNNs)" },
+                        { id: 'l6q20', text: "For sequence tasks, RNNs are commonly used for:", options: ["Sequence classification, translation, and language modeling", "Static image segmentation only", "K-Means clustering exclusively", "Tabular data mean imputation only"], answer: "Sequence classification, translation, and language modeling" },
+                        { id: 'l6q21', text: "Softmax is commonly used in character-level language models for:", options: ["Converting logits to a probability distribution over next-character choices", "Normalizing inputs only", "Weight initialization", "Reducing dimensionality"], answer: "Converting logits to a probability distribution over next-character choices" },
+                        { id: 'l6q22', text: "When you unfold an RNN over T time steps, the model depth equals:", options: ["The number of time steps (T)", "The embedding dimension only", "The batch size", "The output vocabulary size"], answer: "The number of time steps (T)" },
+                        { id: 'l6q23', text: "Saturation of activation functions (both ends) leads to:", options: ["Near-zero gradients and hence vanishing gradients", "Infinite gradients always", "Perfect gradient flow", "Immediate convergence to optimum"], answer: "Near-zero gradients and hence vanishing gradients" },
+                        { id: 'l6q24', text: "During BPTT, we must typically store intermediate hidden states because:", options: ["They are needed to compute gradients at each time step", "They are irrelevant for gradient computation", "They are only used for testing", "They are only required for batch normalization"], answer: "They are needed to compute gradients at each time step" },
+                        { id: 'l6q25', text: "RNNs use the same set of weights for every time step.", options: ["True", "False"], answer: "True" },
+                        { id: 'l6q26', text: "One-hot vectors have exactly one element equal to 1 and the rest 0.", options: ["True", "False"], answer: "True" },
+                        { id: 'l6q27', text: "Backpropagation Through Time (BPTT) sums gradients across time steps.", options: ["True", "False"], answer: "True" },
+                        { id: 'l6q28', text: "The vanishing gradient problem causes gradients to grow exponentially.", options: ["True", "False"], answer: "False" },
+                        { id: 'l6q29', text: "Using indices (and then embeddings) instead of raw one-hot vectors can reduce memory usage.", options: ["True", "False"], answer: "True" },
+                        { id: 'l6q30', text: "The derivative of tanh lies in the range [0, 1], so repeated application can shrink gradients.", options: ["True", "False"], answer: "True" }
+                    ]
+                },
+                "lec7": {
+                    title: "Lecture 7: LSTM",
+                    questions: [
+                        { id: 'l7q1', text: "In a basic RNN, the activation at time t depends on:", options: ["Only the current input", "Only the previous output", "Current input and previous activation", "Only model parameters"], answer: "Current input and previous activation" },
+                        { id: 'l7q2', text: "The non-linearity typically used inside the RNN hidden state is:", options: ["Softmax", "ReLU only", "tanh", "Step function"], answer: "tanh" },
+                        { id: 'l7q3', text: "The output layer in RNN often uses:", options: ["Sigmoid or Softmax", "Tanh only", "No activation", "ReLU"], answer: "Sigmoid or Softmax" },
+                        { id: 'l7q4', text: "Unrolling an RNN over time is important because:", options: ["It removes recurrence", "It allows visualization of computations step-by-step", "It eliminates parameters", "It shortens sequences"], answer: "It allows visualization of computations step-by-step" },
+                        { id: 'l7q5', text: "In a GRU, the Update Gate (Gu) controls:", options: ["How much of the previous memory is deleted", "The mixing between old memory and candidate memory", "The output of the model", "The embedding size"], answer: "The mixing between old memory and candidate memory" },
+                        { id: 'l7q6', text: "If Gu = 0 in a GRU:", options: ["The new memory is fully used", "Previous memory is kept entirely", "Half new, half old memory", "No output is produced"], answer: "Previous memory is kept entirely" },
+                        { id: 'l7q7', text: "If Gu = 1 in a GRU:", options: ["Previous memory is kept", "Previous memory is ignored completely", "Memory becomes zero", "Output is blocked"], answer: "Previous memory is ignored completely" },
+                        { id: 'l7q8', text: "The candidate memory in GRU is computed using:", options: ["Sigmoid", "tanh", "Softmax", "Linear output"], answer: "tanh" },
+                        { id: 'l7q9', text: "The Relevance Gate (Gr) decides:", options: ["How relevant previous memory is to the candidate update", "The final output probability", "How to compute Softmax", "Sequence length"], answer: "How relevant previous memory is to the candidate update" },
+                        { id: 'l7q10', text: "If Gr = 0 in a GRU:", options: ["Previous memory greatly influences the tanh", "Previous memory is ignored in candidate update", "Update gate stops working", "No output"], answer: "Previous memory is ignored in candidate update" },
+                        { id: 'l7q11', text: "A GRU becomes equivalent to a standard RNN when:", options: ["Gr = 0 and Gu = 1", "Gr = 1 and Gu = 1", "Gr = 0 and Gu = 0", "Gr = 1 and Gu = 0"], answer: "Gr = 1 and Gu = 1" },
+                        { id: 'l7q12', text: "A GRU becomes equivalent to a Feedforward network when:", options: ["Gr = 1, Gu = 1", "Gr = 0, Gu = 1", "Gr = 1, Gu = 0", "Gr = 0, Gu = 0"], answer: "Gr = 0, Gu = 1" },
+                        { id: 'l7q13', text: "LSTM emerged by:", options: ["Adding more gates to RNN", "Splitting the update gate into two independent gates", "Reducing gates from GRU", "Removing non-linearity"], answer: "Splitting the update gate into two independent gates" },
+                        { id: 'l7q14', text: "In LSTM, the Forget Gate is responsible for:", options: ["Updating the output", "Removing irrelevant information from memory", "Computing the candidate memory", "Scaling embeddings"], answer: "Removing irrelevant information from memory" },
+                        { id: 'l7q15', text: "The Input Gate in LSTM controls:", options: ["How much new information enters memory", "The output of Softmax", "Whether tanh is used", "The learning rate"], answer: "How much new information enters memory" },
+                        { id: 'l7q16', text: "In LSTM, the cell state C is:", options: ["The same as the hidden output", "A long-term memory", "The input embedding", "A probability distribution"], answer: "A long-term memory" },
+                        { id: 'l7q17', text: "The hidden state 'a' in LSTM is computed using:", options: ["ReLU", "tanh applied to cell memory scaled by Output Gate", "Sigmoid", "Raw memory"], answer: "tanh applied to cell memory scaled by Output Gate" },
+                        { id: 'l7q18', text: "Why does LSTM use three gates?", options: ["To improve GPU processing", "To control memory flow and prevent vanishing gradients", "To remove the need for Softmax", "To reduce number of parameters"], answer: "To control memory flow and prevent vanishing gradients" },
+                        { id: 'l7q19', text: "Which gate controls how much old memory is kept?", options: ["Output Gate", "Forget Gate", "Input Gate", "Relevance Gate"], answer: "Forget Gate" },
+                        { id: 'l7q20', text: "Which gate controls how much candidate memory is added?", options: ["Forget Gate", "Input Gate", "Output Gate", "Relevance Gate"], answer: "Input Gate" },
+                        { id: 'l7q21', text: "Which gate controls the visibility of the hidden state?", options: ["Input Gate", "Output Gate", "Forget Gate", "Candidate Gate"], answer: "Output Gate" },
+                        { id: 'l7q22', text: "In LSTM, gates use:", options: ["tanh", "Sigmoid", "Linear activation", "Softmax"], answer: "Sigmoid" },
+                        { id: 'l7q23', text: "The candidate memory in LSTM is computed using:", options: ["Softmax", "Sigmoid", "tanh", "ReLU"], answer: "tanh" },
+                        { id: 'l7q24', text: "LSTM handles long-term dependencies better because:", options: ["It stores fixed vectors", "Its memory path has linear gradients when gates are open", "It uses convolution", "It ignores previous states"], answer: "Its memory path has linear gradients when gates are open" },
+                        { id: 'l7q25', text: "In GRU, both gates receive input from current input and the previous memory.", options: ["True", "False"], answer: "True" },
+                        { id: 'l7q26', text: "In LSTM, gates receive inputs from the previous hidden state, not from Cell state.", options: ["True", "False"], answer: "True" },
+                        { id: 'l7q27', text: "LSTM combines Update and Forget Gates into a single gate.", options: ["True", "False"], answer: "False" },
+                        { id: 'l7q28', text: "The Output Gate in LSTM has no effect on memory C.", options: ["True", "False"], answer: "True" },
+                        { id: 'l7q29', text: "Cell state C in LSTM is always passed through tanh before being stored.", options: ["True", "False"], answer: "False" },
+                        { id: 'l7q30', text: "GRU and LSTM both aim to solve the vanishing gradient problem.", options: ["True", "False"], answer: "True" }
+                    ]
+                },
+                "lec8": {
+                    title: "Lecture 8: Seq2Seq & Transformers",
+                    questions: [
+                        { id: 'l8q1', header: "Sequence-to-Sequence (12 Questions)", text: "Seq2Seq models are primarily used for:", options: ["Image classification", "Translation & sequence prediction", "Clustering", "Object detection"], answer: "Translation & sequence prediction" },
+                        { id: 'l8q2', text: "A main difficulty in translation is:", options: ["Memory allocation", "Variable-length sequences", "Vocabulary collapsing", "Feature scaling"], answer: "Variable-length sequences" },
+                        { id: 'l8q3', text: "The classical Seq2Seq architecture is:", options: ["Encoder–Decoder", "CNN–MLP", "GRU–CNN", "MLP–MLP"], answer: "Encoder–Decoder" },
+                        { id: 'l8q4', text: "In standard Seq2Seq, the decoder receives:", options: ["A fixed context vector", "All encoder states individually", "Output embeddings only", "No context"], answer: "A fixed context vector" },
+                        { id: 'l8q5', text: "Compressing the whole input into one vector causes:", options: ["Overfitting", "Information bottleneck", "Slow inference", "Large embeddings"], answer: "Information bottleneck" },
+                        { id: 'l8q6', text: "Seq2Seq is commonly implemented using:", options: ["RNN/LSTM/GRU", "CNN", "Transformer-only", "MLP"], answer: "RNN/LSTM/GRU" },
+                        { id: 'l8q7', text: "Teacher forcing means feeding:", options: ["The predicted token to the next step", "The correct (ground-truth) token to the next step", "Previous sentence context", "Random embeddings"], answer: "The correct (ground-truth) token to the next step" },
+                        { id: 'l8q8', text: "Standard Seq2Seq works well for very long sequences.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q9', text: "The encoder transforms an input sequence into a single latent vector.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q10', text: "The decoder generates tokens one step at a time.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q11', text: "Seq2Seq without attention often struggles with long-range dependencies.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q12', text: "Seq2Seq is considered a many-to-many architecture.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q13', header: "Attention Mechanism (22 Questions)", text: "Attention allows the decoder to:", options: ["Reduce vocabulary", "Focus on relevant input tokens", "Skip encoder states", "Generate positional encoding"], answer: "Focus on relevant input tokens" },
+                        { id: 'l8q14', text: "The attention context vector is:", options: ["A random vector", "A weighted sum of encoder hidden states", "The first encoder output", "A uniform distribution"], answer: "A weighted sum of encoder hidden states" },
+                        { id: 'l8q15', text: "The attention score measures:", options: ["Sequence length", "Similarity between decoder state & encoder states", "Token frequency", "Batch size"], answer: "Similarity between decoder state & encoder states" },
+                        { id: 'l8q16', text: "Soft attention generates:", options: ["A probability distribution", "A binary choice", "A single one-hot decision", "A random index"], answer: "A probability distribution" },
+                        { id: 'l8q17', text: "Attention solves the problem of:", options: ["Overfitting", "Information bottleneck", "Exploding gradients", "Model pruning"], answer: "Information bottleneck" },
+                        { id: 'l8q18', text: "Each decoder step with attention receives:", options: ["The same context", "A new context vector", "No context", "Only embeddings"], answer: "A new context vector" },
+                        { id: 'l8q19', text: "Attention is especially useful for:", options: ["Short sequences", "Long sequences", "Binary classification", "Clustering"], answer: "Long sequences" },
+                        { id: 'l8q20', text: "The similarity score can be computed using:", options: ["Dot product", "Convolution", "Pooling", "Random projection"], answer: "Dot product" },
+                        { id: 'l8q21', text: "Attention allows the model to avoid:", options: ["Using embeddings", "Compressing all information in one vector", "Using training data", "Output normalization"], answer: "Compressing all information in one vector" },
+                        { id: 'l8q22', text: "Without attention, the decoder always uses a fixed context vector.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q23', text: "Attention is a differentiable mechanism.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q24', text: "Attention weights sum to 1 (after softmax).", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q25', text: "A larger sequence length increases the number of attention computations.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q26', text: "Attention assigns equal importance to all input tokens.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q27', text: "Attention completely replaces the encoder.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q28', text: "Attention helps mitigate vanishing gradient issues in long sequences.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q29', text: "Attention can be used without Seq2Seq.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q30', text: "In cross-attention, queries come from the decoder.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q31', text: "Attention always improves performance regardless of model size.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q32', text: "Attention provides interpretability through attention maps.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q33', text: "Multi-step decoding uses different attention weights at each step.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q34', text: "Attention creates a variable context vector depending on the query.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q35', header: "Transformer Model (18 Questions)", text: "Transformers replace recurrence with:", options: ["Pooling", "Self-attention", "GRU", "MLP only"], answer: "Self-attention" },
+                        { id: 'l8q36', text: "Positional encoding is required because transformers:", options: ["Forget embeddings", "Do not have sequence order inherently", "Have too many layers", "Cannot handle long sequences"], answer: "Do not have sequence order inherently" },
+                        { id: 'l8q37', text: "The original transformer model introduced:", options: ["6 encoder and 6 decoder layers", "12 decoders", "3 encoders only", "No decoder"], answer: "6 encoder and 6 decoder layers" },
+                        { id: 'l8q38', text: "Multi-head attention allows:", options: ["Fewer computations", "Multiple relational patterns to be learned", "Reduced embedding size", "Sequence skipping"], answer: "Multiple relational patterns to be learned" },
+                        { id: 'l8q39', text: "The feed-forward layer in transformers is:", options: ["The same for every token", "Different for each token", "A convolution", "A pooling layer"], answer: "The same for every token" },
+                        { id: 'l8q40', text: "The decoder uses:", options: ["Only self-attention", "Self-attention + cross-attention", "Only RNN layers", "Only CNN"], answer: "Self-attention + cross-attention" },
+                        { id: 'l8q41', text: "Masked self-attention prevents:", options: ["Training", "Future information leakage", "Embedding usage", "Learning"], answer: "Future information leakage" },
+                        { id: 'l8q42', text: "Transformers scale efficiently because:", options: ["They use recurrence", "They parallelize computations", "They avoid backpropagation", "They remove embeddings"], answer: "They parallelize computations" },
+                        { id: 'l8q43', text: "Self-attention compares:", options: ["Each token with every other token", "Only first and last tokens", "Only tokens at even positions", "None"], answer: "Each token with every other token" },
+                        { id: 'l8q44', text: "The transformer architecture is more parallelizable than RNNs.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q45', text: "Transformers eliminate the need for recurrence entirely.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q46', text: "Cross-attention uses encoder outputs as keys & values.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q47', text: "Positional encoding can be sinusoidal or learned.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q48', text: "Transformers cannot be used for long sequences.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q49', text: "Multi-head attention splits embeddings into multiple heads.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q50', text: "Transformers depend solely on convolution operations.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q51', text: "Attention maps show which tokens are focused on.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q52', text: "The feed-forward network in Transformer is applied position-wise.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q53', text: "Scaled Dot-Product Attention scales by the inverse square root of dimension.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q54', header: "GPT (Generative Pre-trained Transformer)", text: "GPT stands for:", options: ["Global Pattern Transformer", "Generative Pre-trained Transformer", "General Purpose Tokenizer", "Generative Prediction Tool"], answer: "Generative Pre-trained Transformer" },
+                        { id: 'l8q55', text: "GPT is based on:", options: ["Encoder-only", "Decoder-only transformer", "Seq2Seq with RNN", "CNN"], answer: "Decoder-only transformer" },
+                        { id: 'l8q56', text: "“Pre-trained” in GPT means:", options: ["Trained on massive unlabeled text corpora", "Trained on a tiny dataset", "Not trained at all", "Only fine-tuned"], answer: "Trained on massive unlabeled text corpora" },
+                        { id: 'l8q57', text: "GPT is mainly:", options: ["A generative language model", "A classifier", "A clustering tool", "A recommender"], answer: "A generative language model" },
+                        { id: 'l8q58', text: "GPT relies heavily on self-attention.", options: ["True", "False"], answer: "True" },
+                        { id: 'l8q59', text: "GPT uses cross-attention in its architecture.", options: ["True", "False"], answer: "False" },
+                        { id: 'l8q60', text: "GPT models can generate human-like text and code.", options: ["True", "False"], answer: "True" }
+                    ]
+                },
+                // --- NEW TELEGRAM EXAM ---
+                "telegram_rnn": {
+                    title: "Telegram quiz {RNN_LSTM_Seq2Seq} review :",
+                    questions: [
+                        { id: 'tq1', text: "RNNs are mainly used for:", options: ["Static images", "Sequence data", "Clustering", "Reinforcement learning"], answer: "Sequence data" },
+                        { id: 'tq2', text: "The hidden state in an RNN represents:", options: ["Only current input", "Memory of previous steps", "Noise", "Labels"], answer: "Memory of previous steps" },
+                        { id: 'tq3', text: "BPTT stands for:", options: ["Backward Prop Through Trees", "Backprop Through Time", "Binary Propagation Test Type", "None"], answer: "Backprop Through Time" },
+                        { id: 'tq4', text: "Vanishing gradient happens because:", options: ["Large learning rate", "Tanh saturates", "Wrong labels", "Batch too small"], answer: "Tanh saturates" },
+                        { id: 'tq5', text: "LSTM was designed mainly to:", options: ["Increase depth", "Solve vanishing gradients", "Replace CNNS", "Increase dataset size"], answer: "Solve vanishing gradients" },
+                        { id: 'tq6', text: "LSTM's \"forget gate\" controls:", options: ["Output size", "Memory retention", "Learning rate", "Hidden dimension"], answer: "Memory retention" },
+                        { id: 'tq7', text: "GRU stands for:", options: ["Gated Recurrent Unit", "Gradient Reuse Unit", "Graph Recurrent Update", "General Recurrent Utility"], answer: "Gated Recurrent Unit" },
+                        { id: 'tq8', text: "Seq2Seq is mostly used for:", options: ["Classification", "Translation", "Detection", "Clustering"], answer: "Translation" },
+                        { id: 'tq9', text: "The Encoder in Seq2Seq:", options: ["Produces output tokens", "Compresses input into context", "Trains CNN layers", "Generates embeddings only"], answer: "Compresses input into context" },
+                        { id: 'tq10', text: "Attention mechanism helps solve:", options: ["Overfitting", "Long-term dependency issues", "Dropout problems", "Activation explosion"], answer: "Long-term dependency issues" },
+                        { id: 'tq11', text: "Transformers replaced RNNs because:", options: ["Faster parallelization", "Lower memory usage", "No dataset required", "No training needed"], answer: "Faster parallelization" },
+                        { id: 'tq12', text: "Positional encoding is used to:", options: ["Add noise", "Represent sequence order", "Reduce learning rate", "Increase accuracy only"], answer: "Represent sequence order" },
+                        { id: 'tq13', text: "GPT stands for:", options: ["General Purpose Transformer", "Generative Pretrained Transformer", "Global Parameter Training", "General Photonic Transducer"], answer: "Generative Pretrained Transformer" },
+                        { id: 'tq14', text: "In RNNs, weights are:", options: ["Random every timestep", "Shared across timesteps", "Separated per input", "Used only once"], answer: "Shared across timesteps" },
+                        { id: 'tq15', text: "LSTM contains how many gates?", options: ["1", "2", "3", "4"], answer: "3" },
+                        { id: 'tq16', text: "GRU contains:", options: ["1 gate", "2 gates", "3 gates", "4 gates"], answer: "2 gates" },
+                        { id: 'tq17', text: "Softmax is used in Seq2Seq decoder for:", options: ["Embedding", "Generating probability distribution", "Dropout", "Updating gate values"], answer: "Generating probability distribution" },
+                        { id: 'tq18', text: "Encoder-decoder bottleneck occurs when:", options: ["Sequence too short", "All info forced into a single vector", "Data is numeric only", "Using CNN layers"], answer: "All info forced into a single vector" },
+                        { id: 'tq19', text: "Attention assigns:", options: ["Random weights", "Relevance scores to input tokens", "Loss values", "Hidden states"], answer: "Relevance scores to input tokens" },
+                        { id: 'tq20', text: "Transformer uses:", options: ["Recurrence", "Convolutions", "Self-attention", "Decision trees"], answer: "Self-attention" },
+                        { id: 'tq21', text: "The update gate in GRU:", options: ["Controls output", "Controls memory update", "Controls forget step", "Controls embeddings"], answer: "Controls memory update" },
+                        { id: 'tq22', text: "Cross-entropy loss is used for:", options: ["Regression", "Translation output", "Clustering", "Autoencoders"], answer: "Translation output" },
+                        { id: 'tq23', text: "Teacher forcing is used in training:", options: ["CNN", "RNN", "Seq2Seq", "Autoencoders"], answer: "Seq2Seq" },
+                        { id: 'tq24', text: "RNN suffers from:", options: ["Depth noise", "Vanishing gradients", "Zero learning rate", "Too many embeddings"], answer: "Vanishing gradients" },
+                        { id: 'tq25', text: "Bidirectional RNN processes sequence:", options: ["Only forward", "Only backward", "Both directions", "Randomly"], answer: "Both directions" },
+                        { id: 'tq26', text: "LSTM cell state is:", options: ["Temporary variable", "Long-term memory path", "Noise term", "Decoder context"], answer: "Long-term memory path" },
+                        { id: 'tq27', text: "Attention weight sum equals:", options: ["0", "1", "Sequence length", "Hidden size"], answer: "1" },
+                        { id: 'tq28', text: "Transformer encoder contains:", options: ["Only decoder", "Self-attention + feed forward", "CNN layers", "GRU blocks"], answer: "Self-attention + feed forward" },
+                        { id: 'tq29', text: "Decoder in transformer uses:", options: ["Cross-attention", "Only softmax", "No attention", "Input embeddings only"], answer: "Cross-attention" },
+                        { id: 'tq30', text: "Masking in transformer prevents:", options: ["Deep networks", "Looking at future tokens", "Using embeddings", "Model collapse"], answer: "Looking at future tokens" },
+                        { id: 'tq31', text: "LSTM output gate:", options: ["Updates memory", "Controls visible hidden state", "Deletes memory", "Randomizes output"], answer: "Controls visible hidden state" },
+                        { id: 'tq32', text: "Seq2Seq without attention struggles with:", options: ["Short sequences", "Long sequences", "Numeric data", "NLP tasks"], answer: "Long sequences" },
+                        { id: 'tq33', text: "Transformer training uses:", options: ["SGD only", "Adam optimizer", "No training required", "RMS only"], answer: "Adam optimizer" },
+                        { id: 'tq34', text: "Context vector in attention:", options: ["Weighted sum of encoder outputs", "Random vector", "Hidden state of decoder", "Embedding of input"], answer: "Weighted sum of encoder outputs" },
+                        { id: 'tq35', text: "In GRU, reset gate:", options: ["Controls new memory", "Clears previous memory influence", "Sets learning rate", "Forms output"], answer: "Clears previous memory influence" },
+                        { id: 'tq36', text: "Multi-head attention allows:", options: ["Faster dropout", "Learning different relations in parallel", "Fixing vanishing gradient", "Reducing layers"], answer: "Learning different relations in parallel" },
+                        { id: 'tq37', text: "Sequence padding is needed for:", options: ["Equalizing sequence lengths", "Increasing accuracy", "Masking embeddings", "Reducing GPU usage"], answer: "Equalizing sequence lengths" },
+                        { id: 'tq38', text: "Transformer uses:", options: ["Recurrence", "No recurrence", "LSTM only", "CNN only"], answer: "No recurrence" },
+                        { id: 'tq39', text: "RNN training time is:", options: ["Parallel", "Sequential", "Random", "Unordered"], answer: "Sequential" },
+                        { id: 'tq40', text: "Embedding layer converts:", options: ["Tokens to indices", "Indices to vectors", "Vectors to labels", "Labels to tokens"], answer: "Indices to vectors" },
+                        { id: 'tq41', text: "Beam search is used in:", options: ["Encoding", "Decoding for better sequences", "Loss functions", "Gradient clipping"], answer: "Decoding for better sequences" },
+                        { id: 'tq42', text: "Gradient clipping is used to prevent:", options: ["Slow learning", "Exploding gradients", "Overfitting", "Underfitting"], answer: "Exploding gradients" },
+                        { id: 'tq43', text: "Self-attention compares:", options: ["Only queries", "Queries, keys, values", "Embeddings only", "Labels"], answer: "Queries, keys, values" },
+                        { id: 'tq44', text: "Dot-product attention involves:", options: ["Weight decay", "Query x Key", "Query x Value", "Key x Value"], answer: "Query x Key" },
+                        { id: 'tq45', text: "Transformer positional encoding uses:", options: ["Random noise", "Sin & Cos patterns", "LSTM gates", "CNN filters"], answer: "Sin & Cos patterns" },
+                        { id: 'tq46', text: "Decoder stops when:", options: ["Reaches <EOS> token", "Loss is zero", "Embedding is large", "Context drops"], answer: "Reaches <EOS> token" },
+                        { id: 'tq47', text: "Encoder processes:", options: ["Target sequence", "Input sequence", "Output only", "Tokens randomly"], answer: "Input sequence" },
+                        { id: 'tq48', text: "Auto-regression means:", options: ["Model predicts next token based on previous outputs", "Predicting random tokens", "Using CNN layers", "Using no attention"], answer: "Model predicts next token based on previous outputs" },
+                        { id: 'tq49', text: "Padding mask hides:", options: ["True tokens", "Placeholder tokens", "Decoder output", "Embedding noise"], answer: "Placeholder tokens" },
+                        { id: 'tq50', text: "Transformer outperform RNN because:", options: ["Requires no data", "Fully parallel and handles long dependencies", "Fixed outputs", "Fewer parameters"], answer: "Fully parallel and handles long dependencies" }
+                    ]
+                },
+                "lec9": {
+                    title: "Lecture 9: Transformers (Attention Details)",
+                    questions: [
+                        { id: 'l9q1', text: "What is the main purpose of computing similarity in the attention mechanism?", options: ["To reduce embedding size", "To measure how related two words are", "To generate output tokens", "To normalize the embeddings"], answer: "To measure how related two words are" },
+                        { id: 'l9q2', text: "Similarity in the Transformer is computed between which two components?", options: ["Query and Value", "Key and Value", "Query and Key", "Input and Output"], answer: "Query and Key" },
+                        { id: 'l9q3', text: "What mathematical operation is used to compute similarity between Q and K?", options: ["Addition", "Subtraction", "Dot product", "Division"], answer: "Dot product" },
+                        { id: 'l9q4', text: "Query (Q), Key (K), and Value (V) are obtained from:", options: ["The output layer", "The loss function", "The input embeddings using different weight matrices", "The softmax layer"], answer: "The input embeddings using different weight matrices" },
+                        { id: 'l9q5', text: "In the Transformer, the weight matrices used to compute Q, K, and V are:", options: ["Different for every word", "Randomly generated each time", "Shared for all input tokens", "Used only in the decoder"], answer: "Shared for all input tokens" },
+                        { id: 'l9q6', text: "What does the term 'Shared weights' mean in the attention mechanism?", options: ["Each word has its own weights", "All words use the same weight matrices", "Weights are shared between encoder and decoder", "Weights are fixed and not trained"], answer: "All words use the same weight matrices" },
+                        { id: 'l9q7', text: "Why is the dot-product QKᵀ divided by √d?", options: ["To remove noise", "To reduce the effect of large values", "To increase similarity", "To normalize probabilities"], answer: "To reduce the effect of large values" },
+                        { id: 'l9q8', text: "In the lecture, what does d represent?", options: ["Number of heads", "Dimension of the embedding", "Number of layers", "Vocabulary size"], answer: "Dimension of the embedding" },
+                        { id: 'l9q9', text: "What was the embedding dimension (d) used in the lecture example?", options: ["1", "2", "4", "8"], answer: "2" },
+                        { id: 'l9q10', text: "What operation is applied after scaling QKᵀ/√d?", options: ["Matrix addition", "Softmax", "Normalization", "Masking"], answer: "Softmax" },
+                        { id: 'l9q11', text: "What is the role of Softmax in attention?", options: ["To compute embeddings", "To convert scores into probabilities", "To remove future words", "To normalize V"], answer: "To convert scores into probabilities" },
+                        { id: 'l9q12', text: "The final attention output is obtained by multiplying:", options: ["Q and K", "K and V", "Softmax(QKᵀ/√d) and V", "Q and Softmax"], answer: "Softmax(QKᵀ/√d) and V" },
+                        { id: 'l9q13', text: "What does V represent in the attention mechanism?", options: ["Query", "Key", "Value", "Vocabulary"], answer: "Value" },
+                        { id: 'l9q14', text: "Multi-Head Attention is used to:", options: ["Reduce computation", "Use multiple similarity measures in parallel", "Remove normalization", "Increase embedding size"], answer: "Use multiple similarity measures in parallel" },
+                        { id: 'l9q15', text: "Each head in Multi-Head Attention has:", options: ["The same Q, K, V", "No weights", "Its own projection matrices", "Only one weight matrix"], answer: "Its own projection matrices" },
+                        { id: 'l9q16', text: "Why is Multi-Head Attention better than single-head attention?", options: ["It is faster", "It captures different types of relationships", "It reduces memory", "It removes noise"], answer: "It captures different types of relationships" },
+                        { id: 'l9q17', text: "What is the purpose of the Add (Residual) connection?", options: ["To increase output size", "To prevent vanishing gradients", "To normalize data", "To reduce parameters"], answer: "To prevent vanishing gradients" },
+                        { id: 'l9q18', text: "What is added in the Add step?", options: ["Input + Output of the sub-layer", "Q + K", "K + V", "Mean + Standard deviation"], answer: "Input + Output of the sub-layer" },
+                        { id: 'l9q19', text: "Why is Normalization applied after addition?", options: ["To remove noise", "To stabilize training", "To increase similarity", "To mask tokens"], answer: "To stabilize training" },
+                        { id: 'l9q20', text: "Normalization uses which two statistical values?", options: ["Mean and Variance", "Mean and Standard deviation", "Max and Min", "Sum and Average"], answer: "Mean and Standard deviation" },
+                        { id: 'l9q21', text: "Why do we use scale and shift after normalization?", options: ["To make values zero", "To restore important information", "To reduce embedding size", "To remove gradients"], answer: "To restore important information" },
+                        { id: 'l9q22', text: "The Encoder in a Transformer outputs:", options: ["Final predictions", "Context-aware representations", "Raw embeddings", "Masked vectors"], answer: "Context-aware representations" },
+                        { id: 'l9q23', text: "The Decoder is responsible for:", options: ["Encoding the input", "Generating the output sequence", "Normalizing data", "Computing similarity"], answer: "Generating the output sequence" },
+                        { id: 'l9q24', text: "Why must the Decoder not see future words?", options: ["To reduce memory", "To avoid cheating during generation", "To speed up training", "To reduce embedding size"], answer: "To avoid cheating during generation" },
+                        { id: 'l9q25', text: "What type of attention is used in the Decoder to block future words?", options: ["Global attention", "Cross attention", "Masked multi-head attention", "Self-attention"], answer: "Masked multi-head attention" },
+                        { id: 'l9q26', text: "Masked attention allows each word to see:", options: ["Only future words", "All words", "Only itself and previous words", "Only encoder outputs"], answer: "Only itself and previous words" },
+                        { id: 'l9q27', text: "What would happen if masking was not used in the Decoder?", options: ["Training would be faster", "The model would see future words", "The model would not learn", "Encoder would fail"], answer: "The model would see future words" },
+                        { id: 'l9q28', text: "Which part of the Transformer uses masked attention?", options: ["Encoder", "Decoder", "Both", "Neither"], answer: "Decoder" },
+                        { id: 'l9q29', text: "Which component connects the Decoder to the Encoder outputs?", options: ["Masked attention", "Encoder-Decoder attention", "Feed-Forward network", "Normalization"], answer: "Encoder-Decoder attention" },
+                        { id: 'l9q30', text: "What is the main role of attention in Transformers?", options: ["Compressing text", "Learning word importance and relationships", "Translating languages", "Normalizing embeddings"], answer: "Learning word importance and relationships" }
+                    ]
+                }
+
+            }; 
+
+            // --- SELECTORS ---
+            const menuView = document.getElementById('menuView');
+            const contentView = document.getElementById('contentView');
+            const tagsContainer = document.querySelector('.tags-container');
+            const backButton = document.getElementById('backButton');
+            const quizForm = document.getElementById('quizForm');
+            const quizTitle = document.getElementById('quizTitle');
+            const lectureInfoBox = document.getElementById('lecture-info-box');
+            
+            // Score & Modal Selectors
+            const scoreTrigger = document.getElementById('scoreTrigger');
+            const scoreNumber = document.getElementById('scoreNumber');
+            const scoreRing = document.getElementById('scoreRing');
+            const summaryModal = document.getElementById('summaryModal');
+            const closeModalBtn = document.querySelector('.close-modal');
+            const questionsGrid = document.getElementById('questionsGrid');
+            const statsSection = document.getElementById('statsSection');
+            const modalResetBtn = document.getElementById('modalResetBtn');
+
+            let currentLectureKey;
+
+            // --- VIEW NAVIGATION ---
+            function showMenu() {
+                menuView.style.display = 'flex';
+                contentView.style.display = 'none';
+                summaryModal.style.display = 'none';
+            }
+
+            function showContent(contentId) {
+                // If ID is something like "Telegram_RNN", lowercase it to find key "telegram_rnn"
+                let lectureKey = contentId.replace('Lec_', 'lec').toLowerCase();
+                
+                // Fallback for custom keys like 'Midterm_Review' -> 'midterm_review' or 'Telegram_RNN' -> 'telegram_rnn'
+                if (!allQuizData[lectureKey]) {
+                     lectureKey = contentId.toLowerCase();
+                }
+
+                const quizData = allQuizData[lectureKey];
+                if (!quizData) {
+                    console.error("Quiz data not found for:", contentId, lectureKey);
+                    return;
+                }
+                
+                currentLectureKey = lectureKey;
+
+                menuView.style.display = 'none';
+                contentView.style.display = 'block';
+                
+                quizTitle.textContent = quizData.title;
+                generateQuizHTML(quizData.questions, lectureKey);
+                
+                updateScoreDisplay();
+                window.scrollTo(0, 0);
+
+                if (!localStorage.getItem('tooltipInteracted')) {
+                    const tooltip = document.getElementById('scoreTooltip');
+                    tooltip.classList.add('show');
+                }
+            }
+
+            // --- EVENTS ---
+            tagsContainer.addEventListener('click', function(e) {
+                if (e.target.dataset.contentId) {
+                    showContent(e.target.dataset.contentId);
+                }
+            });
+
+            tagsContainer.addEventListener('mouseover', function(e) {
+                if (e.target.dataset.contentId) {
+                    const id = e.target.dataset.contentId;
+                    let key = id.replace('Lec_', 'lec').toLowerCase();
+                    if(!allQuizData[key]) key = id.toLowerCase(); 
+
+                    const data = allQuizData[key];
+                    if (data) {
+                        lectureInfoBox.textContent = `${data.title} (${data.questions.length} Questions)`;
+                        lectureInfoBox.style.opacity = '1';
+                    }
+                }
+            });
+
+            tagsContainer.addEventListener('mouseout', function(e) {
+                if (!e.target.closest('.tags-container:hover')) {
+                    lectureInfoBox.style.opacity = '0';
+                }
+            });
+
+            backButton.addEventListener('click', showMenu);
+
+            // --- QUIZ LOGIC ---
+            function generateQuizHTML(questions, lectureKey) {
+                let html = '';
+                questions.forEach((q, index) => {
+                    // --- SEPARATOR LOGIC ---
+                    if (q.header) {
+                        html += `<div class="section-header">${q.header}</div>`;
+                    }
+
+                    let optionsHTML = '';
+                    q.options.forEach((opt, idx) => {
+                        optionsHTML += `
+                        <label class="neu-btn">
+                            <input type="radio" name="${q.id}" value="${idx}">
+                            <span>${opt}</span>
+                        </label>`;
+                    });
+
+                    html += `
+                        <fieldset class="question-block" data-qid="${q.id}" data-key="${lectureKey}">
+                            <div class="question-text">${index + 1}. ${q.text}</div>
+                            <div class="options-list">${optionsHTML}</div>
+                            <div class="controls">
+                                <button type="button" class="neu-btn neu-in clear-btn">Clear</button>
+                            </div>
+                        </fieldset>
+                    `;
+                });
+
+                html += `
+                    <div class="quiz-footer">
+                        <button type="button" id="tryAgainBtn" class="neu-btn neu-out">Reset Quiz</button>
+                    </div>
+                `;
+                
+                quizForm.innerHTML = html;
+            }
+
+            // --- HANDLE ANSWERS ---
+            quizForm.addEventListener('click', function(e) {
+                const target = e.target;
+
+                if (target.classList.contains('clear-btn')) {
+                    const block = target.closest('.question-block');
+                    clearBlock(block);
+                    updateScoreDisplay();
+                    return;
+                }
+
+                if (target.id === 'tryAgainBtn') {
+                    const blocks = quizForm.querySelectorAll('.question-block');
+                    blocks.forEach(b => clearBlock(b));
+                    updateScoreDisplay();
+                    window.scrollTo({top:0, behavior:'smooth'});
+                    return;
+                }
+            });
+
+            quizForm.addEventListener('change', function(e) {
+                if (e.target.type === 'radio') {
+                    const radio = e.target;
+                    const block = radio.closest('.question-block');
+                    const qId = block.dataset.qid;
+                    // If lectureKey isn't strictly lec_, fallback to global current
+                    let key = block.dataset.key;
+                    if(!allQuizData[key]) key = currentLectureKey;
+                    
+                    const allRadios = block.querySelectorAll('input[type="radio"]');
+                    allRadios.forEach(r => r.disabled = true);
+                    
+                    const questionData = allQuizData[key].questions.find(q => q.id === qId);
+                    const correctIndex = questionData.options.indexOf(questionData.answer);
+                    const selectedIndex = parseInt(radio.value);
+                    
+                    const labels = block.querySelectorAll('label');
+                    
+                    radio.parentElement.classList.add('selected');
+
+                    if (selectedIndex === correctIndex) {
+                        radio.parentElement.classList.add('correct');
+                    } else {
+                        radio.parentElement.classList.add('incorrect');
+                        labels[correctIndex].classList.add('correct');
+                    }
+
+                    setTimeout(() => {
+                        const next = block.nextElementSibling;
+                        // Skip header divs if present
+                        if (next && next.classList.contains('section-header')) {
+                             const nextQ = next.nextElementSibling;
+                             if(nextQ && nextQ.classList.contains('question-block')) {
+                                const offset = nextQ.getBoundingClientRect().top + window.scrollY - 150;
+                                window.scrollTo({top: offset, behavior: 'smooth'});
+                             }
+                        }
+                        else if (next && next.classList.contains('question-block')) {
+                            const offset = next.getBoundingClientRect().top + window.scrollY - 150;
+                            window.scrollTo({top: offset, behavior: 'smooth'});
+                        }
+                    }, 500);
+
+                    updateScoreDisplay();
+                }
+            });
+
+            function clearBlock(block) {
+                const radios = block.querySelectorAll('input[type="radio"]');
+                const labels = block.querySelectorAll('label');
+                radios.forEach(r => {
+                    r.checked = false;
+                    r.disabled = false;
+                });
+                labels.forEach(l => {
+                    l.classList.remove('selected', 'correct', 'incorrect');
+                });
+            }
+
+            // --- SCOREBOARD ---
+            function updateScoreDisplay() {
+                if (!currentLectureKey) return;
+
+                const questions = allQuizData[currentLectureKey].questions;
+                const total = questions.length;
+                let correct = 0;
+
+                questions.forEach(q => {
+                    const selected = quizForm.querySelector(`input[name="${q.id}"]:checked`);
+                    if (selected) {
+                        const correctIndex = q.options.indexOf(q.answer);
+                        if (parseInt(selected.value) === correctIndex) {
+                            correct++;
+                        }
+                    }
+                });
+
+                scoreNumber.textContent = `${correct}/${total}`;
+                const percentage = (correct / total) * 100;
+                scoreRing.style.background = `conic-gradient(var(--highlight) ${percentage}%, var(--bg-color) 0)`;
+            }
+
+            scoreTrigger.addEventListener('click', () => {
+                if (!currentLectureKey) return;
+                const tooltip = document.getElementById('scoreTooltip');
+                if (tooltip.classList.contains('show')) {
+                    tooltip.classList.remove('show');
+                    localStorage.setItem('tooltipInteracted', 'true');
+                }
+                updateModalContent();
+                summaryModal.style.display = 'flex';
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                summaryModal.style.display = 'none';
+            });
+
+            summaryModal.addEventListener('click', (e) => {
+                if (e.target === summaryModal) {
+                    summaryModal.style.display = 'none';
+                }
+            });
+
+            modalResetBtn.addEventListener('click', () => {
+                const blocks = quizForm.querySelectorAll('.question-block');
+                blocks.forEach(b => clearBlock(b));
+                updateScoreDisplay();
+                summaryModal.style.display = 'none';
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            });
+
+            function updateModalContent() {
+                questionsGrid.innerHTML = '';
+                statsSection.innerHTML = '';
+
+                let correctCount = 0;
+                let incorrectCount = 0;
+                const questions = allQuizData[currentLectureKey].questions;
+                const total = questions.length;
+
+                questions.forEach((q, index) => {
+                    const qNum = document.createElement('div');
+                    qNum.className = 'q-number';
+                    qNum.textContent = index + 1;
+                    qNum.dataset.qid = q.id; 
+
+                    const selectedRadio = quizForm.querySelector(`input[name="${q.id}"]:checked`);
+                    
+                    if (selectedRadio) {
+                        const correctIndex = q.options.indexOf(q.answer);
+                        const selectedValue = parseInt(selectedRadio.value);
+
+                        if (selectedValue === correctIndex) {
+                            qNum.classList.add('correct-q');
+                            correctCount++;
+                        } else {
+                            qNum.classList.add('incorrect-q');
+                            incorrectCount++;
+                        }
+                    }
+
+                    qNum.addEventListener('click', function() {
+                        const targetId = this.dataset.qid;
+                        const targetElement = document.querySelector(`.question-block[data-qid="${targetId}"]`);
+                        
+                        if (targetElement) {
+                            summaryModal.style.display = 'none';
+                            const offset = 100; 
+                            const elementPosition = targetElement.getBoundingClientRect().top;
+                            const offsetPosition = elementPosition + window.pageYOffset - offset;
+                            window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+                            targetElement.style.transform = "scale(1.02)";
+                            setTimeout(() => { targetElement.style.transform = "scale(1)"; }, 400);
+                        }
+                    });
+
+                    questionsGrid.appendChild(qNum);
+                });
+
+                const finalScore = `${correctCount} / ${total}`;
+                const remaining = total - correctCount - incorrectCount;
+                
+                statsSection.innerHTML = `
+                    <p><span style="color: var(--correct)">Correct Answers:</span> <strong>${correctCount}</strong></p>
+                    <p><span style="color: var(--incorrect)">Incorrect Answers:</span> <strong>${incorrectCount}</strong></p>
+                    <p><span style="color: var(--text-light)">Remaining:</span> <strong>${remaining}</strong></p>
+                `;
+                document.getElementById('modalFinalScore').textContent = `Final Score: ${finalScore}`;
+            }
+
+        });
+    </script>
+</body>
+</html>
